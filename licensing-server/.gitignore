@@ -1,0 +1,5 @@
+.wrangler/
+.wrangler-dry/
+.dev.vars
+dev.sqlite*
+node_modules/

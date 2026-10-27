@@ -144,8 +144,8 @@ test('weekends are working days: device Week Off is judged by punches', () => {
   assert.equal(halfPunch.missing_out, 1);
 });
 
-test('with weekends_working off, Week Off days are paid offs with no fines', () => {
-  const rules = { ...DEFAULT_RULES, weekends_working: 0 };
+test('with Sunday off, the device\'s Week Off days are paid offs with no fines', () => {
+  const rules = { ...DEFAULT_RULES, sunday_off: 1 };
   for (const status of ['Week Off(WO)', 'Weekoff Present(WOP)']) {
     const d = classifyDay(on('2026-09-06', '09:45', '', status), rules);
     assert.equal(d.off, 1, status);

@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StaffPay Licenses</title>
+<style>
+  :root {
+    --bg: #f4f5fb; --surface: #fff; --text: #1b1b3a; --muted: #6b6f8d; --border: #e2e4f0; --hover: #f0f1fa;
+    --accent: #6d4aff; --accent-ink: #fff;
+    --good: #059669; --good-bg: #dcfce9; --warn: #b45309; --warn-bg: #fef3c7; --bad: #e11d48; --bad-bg: #ffe4e9; --off: #64748b; --off-bg: #eef1f6; --info: #2563eb; --info-bg: #e0ecff;
+    --shadow: 0 1px 2px rgb(20 20 60 / .06), 0 6px 20px rgb(20 20 60 / .05);
+  }
+  :root:not([data-theme="light"]) { }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #12121f; --surface: #1b1b2e; --text: #ececf8; --muted: #9a9cbc; --border: #2c2c46; --hover: #25253d;
+      --accent: #8b6dff; --good: #34d399; --good-bg: #0f2a22; --warn: #fbbf24; --warn-bg: #2e2410; --bad: #fb7185; --bad-bg: #351524; --off: #94a3b8; --off-bg: #232338; --info: #60a5fa; --info-bg: #14233f;
+      --shadow: none;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 0 16px 60px; }
+  header { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 22px 0 14px; }
+  header h1 { margin: 0; font-size: 22px; flex: 1; min-width: 220px; }
+  header h1 small { display: block; font-size: 12.5px; font-weight: 500; color: var(--muted); margin-top: 2px; }
+  .conn { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 600; background: var(--off-bg); color: var(--off); cursor: pointer; border: 0; font-family: inherit; }
+  .conn.on { background: var(--good-bg); color: var(--good); }
+  .conn.err { background: var(--bad-bg); color: var(--bad); }
+  .conn i { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+  button, .btn { font: inherit; font-weight: 600; border: 1px solid var(--border); background: var(--surface); color: var(--text); padding: 7px 13px; border-radius: 10px; cursor: pointer; }
+  button:hover:not(:disabled) { background: var(--hover); }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  button.primary:hover:not(:disabled) { filter: brightness(1.08); background: var(--accent); }
+  button.danger { color: var(--bad); }
+  button.sm { padding: 4px 10px; font-size: 12.5px; border-radius: 8px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 6px 0 18px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; box-shadow: var(--shadow); cursor: pointer; text-align: left; font-weight: 500; }
+  .card b { display: block; font-size: 26px; line-height: 1.1; margin-top: 4px; }
+  .card span { color: var(--muted); font-size: 12.5px; font-weight: 600; }
+  .card.warn b { color: var(--warn); } .card.bad b { color: var(--bad); } .card.good b { color: var(--good); }
+  .card.sel { outline: 2px solid var(--accent); }
+  .tools { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; align-items: center; }
+  input, select, textarea { font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 8px 11px; width: 100%; }
+  input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  .tools input[type=search] { max-width: 320px; }
+  .tools select { width: auto; }
+  .banner { padding: 10px 14px; border-radius: 12px; margin-bottom: 14px; font-weight: 600; background: var(--warn-bg); color: var(--warn); }
+  .banner.bad { background: var(--bad-bg); color: var(--bad); }
+  .table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow-x: auto; box-shadow: var(--shadow); }
+  table { width: 100%; border-collapse: collapse; min-width: 980px; }
+  th { text-align: left; font-size: 11.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); padding: 11px 14px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  td { padding: 11px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+  tbody tr:hover { background: var(--hover); }
+  .cust { font-weight: 700; }
+  .sub { color: var(--muted); font-size: 12px; }
+  .mono { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; }
+  .pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; background: var(--off-bg); color: var(--off); white-space: nowrap; }
+  .pill.good { background: var(--good-bg); color: var(--good); } .pill.warn { background: var(--warn-bg); color: var(--warn); }
+  .pill.bad { background: var(--bad-bg); color: var(--bad); } .pill.info { background: var(--info-bg); color: var(--info); }
+  .acts { display: flex; gap: 6px; justify-content: flex-end; white-space: nowrap; }
+  .empty { padding: 40px; text-align: center; color: var(--muted); }
+  dialog { border: 0; border-radius: 18px; padding: 0; width: min(720px, calc(100vw - 24px)); background: var(--surface); color: var(--text); box-shadow: 0 20px 60px rgb(0 0 0 / .35); }
+  dialog::backdrop { background: rgb(15 15 40 / .5); }
+  .dlg { padding: 22px 24px; max-height: 86vh; overflow: auto; }
+  .dlg h2 { margin: 0 0 4px; font-size: 19px; }
+  .dlg .lead { color: var(--muted); margin: 0 0 16px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; }
+  .grid .full { grid-column: 1 / -1; }
+  label { display: block; font-weight: 600; font-size: 12.5px; color: var(--muted); }
+  label > input, label > select, label > textarea { margin-top: 5px; color: var(--text); font-weight: 500; font-size: 14px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .chips button { padding: 3px 10px; font-size: 12px; border-radius: 999px; }
+  .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .seg button { border: 0; border-radius: 0; background: transparent; }
+  .seg button.on { background: var(--accent); color: var(--accent-ink); }
+  .actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; margin-top: 18px; }
+  .err { color: var(--bad); font-weight: 600; min-height: 18px; margin-top: 10px; }
+  .keybox { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 11.5px; word-break: break-all; background: var(--off-bg); border-radius: 10px; padding: 10px 12px; max-height: 120px; overflow: auto; user-select: all; }
+  .kv { display: grid; grid-template-columns: 150px 1fr; gap: 6px 12px; margin: 10px 0 14px; }
+  .kv dt { color: var(--muted); font-weight: 600; font-size: 12.5px; } .kv dd { margin: 0; }
+  h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 18px 0 8px; }
+  ul.list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  ul.list li { display: flex; gap: 10px; justify-content: space-between; align-items: center; padding: 7px 10px; border: 1px solid var(--border); border-radius: 10px; font-size: 13px; }
+  .ok { color: var(--good); font-weight: 600; }
+  @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } .kv { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>StaffPay Licenses<small id="sub">Loading…</small></h1>
+    <button class="conn" id="conn" title="Cloudflare connection"><i></i><span id="conn-text">…</span></button>
+    <button id="btn-sync" title="Register every key you issued with the Cloudflare service">Sync all</button>
+    <button class="primary" id="btn-issue">+ Issue license</button>
+  </header>
+
+  <div id="banner"></div>
+  <div class="cards" id="cards"></div>
+
+  <div class="tools">
+    <input type="search" id="q" placeholder="Search customer, ID or computer code" aria-label="Search">
+    <select id="filter" aria-label="Filter">
+      <option value="">All licenses</option><option value="active">Active</option><option value="withdrawn">Suspended / revoked</option>
+      <option value="expiring">Expiring within 30 days</option><option value="expired">Expired</option>
+      <option value="over">Over a limit</option><option value="unregistered">Not registered with Cloudflare</option><option value="never">Never checked in</option>
+    </select>
+    <span class="sub" id="count"></span>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Customer</th><th>Computer</th><th>Limits</th><th>In use (last check-in)</th><th>Expires</th><th>Status</th><th>Last check-in</th><th></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+</div>
+
+<dialog id="dlg"><div class="dlg" id="dlg-body"></div></dialog>
+<div id="toast" style="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1b1b3a;color:#fff;padding:10px 18px;border-radius:12px;font-weight:600;display:none;z-index:99"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let S = null, filter = '', q = '';
+
+async function api(method, url, body) {
+  const res = await fetch(url, { method, headers: { 'X-Console': '1', 'Content-Type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw Object.assign(new Error(data.error || `Failed (${res.status})`), { status: res.status });
+  return data;
+}
+function toast(msg, bad = false) {
+  const t = $('toast'); t.textContent = msg; t.style.background = bad ? '#e11d48' : '#1b1b3a'; t.style.display = 'block';
+  clearTimeout(toast.t); toast.t = setTimeout(() => (t.style.display = 'none'), 3500);
+}
+const ago = iso => {
+  if (!iso) return null;
+  const m = Math.max(1, Math.round((Date.now() - new Date(iso)) / 60000));
+  return m < 60 ? `${m} min ago` : m < 2880 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} days ago`;
+};
+const fmtDate = d => (d ? new Date(`${d}T00:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '—');
+const lim = n => (n === null || n === undefined ? '∞' : n);
+const emp = n => (n === 1 ? '1 employee' : `${lim(n)} employees`);
+const co = n => (n === 1 ? '1 company' : `${lim(n)} companies`);
+async function copy(text, msg = 'Copied') { try { await navigator.clipboard.writeText(text); toast(msg); } catch { toast('Select the text and copy it', true); } }
+
+function expiryPill(l) {
+  if (l.days_left === null) return '<span class="pill">No expiry</span>';
+  if (l.days_left < 0) return `<span class="pill bad">Expired ${-l.days_left} d ago</span>`;
+  if (l.days_left <= 30) return `<span class="pill warn">${l.days_left} d left</span>`;
+  return `<span class="pill good">${l.days_left} d left</span>`;
+}
+function statusPill(l) {
+  if (!S.connection) return '<span class="pill">—</span>';
+  if (!l.registered) return '<span class="pill">Not registered</span>';
+  return { active: '<span class="pill good">Active</span>', suspended: '<span class="pill warn">Suspended</span>', revoked: '<span class="pill bad">Revoked</span>' }[l.status] || '';
+}
+
+function matches(l) {
+  if (q) {
+    const hay = `${l.customer} ${l.id} ${l.machine} ${l.note}`.toLowerCase();
+    if (!q.toLowerCase().split(/\s+/).every(w => hay.includes(w))) return false;
+  }
+  return {
+    '': () => true, active: () => l.status === 'active', withdrawn: () => l.status === 'suspended' || l.status === 'revoked',
+    expiring: () => l.days_left !== null && l.days_left >= 0 && l.days_left <= 30, expired: () => l.expired,
+    over: () => l.over_limit, unregistered: () => !l.registered, never: () => l.registered && !l.last_check_at,
+  }[filter]();
+}
+
+function render() {
+  const sm = S.summary;
+  $('sub').textContent = S.can_issue ? `${sm.total} license${sm.total === 1 ? '' : 's'} · signing key in ${S.keys_dir}` : 'No signing key found — run: node tools/make-license.js --init';
+  const c = $('conn');
+  c.className = `conn ${S.remote_error ? 'err' : S.connected ? 'on' : ''}`;
+  $('conn-text').textContent = S.remote_error ? 'Cloudflare error' : S.connected ? `Connected · ${new URL(S.connection.url).host}` : 'Local only · connect Cloudflare';
+  $('btn-sync').disabled = !S.connected;
+  $('btn-issue').disabled = !S.can_issue;
+  $('banner').innerHTML = S.remote_error ? `<div class="banner bad">Could not read licenses from Cloudflare: ${esc(S.remote_error)} — showing what is in your issued.log.</div>`
+    : !S.can_issue ? '<div class="banner bad">There is no signing key on this computer, so keys cannot be issued. Run <code>node tools/make-license.js --init</code>.</div>' : '';
+  const card = (key, label, n, cls) => `<button class="card ${cls} ${filter === key ? 'sel' : ''}" data-f="${key}"><span>${label}</span><b>${n}</b></button>`;
+  $('cards').innerHTML = card('', 'All licenses', sm.total, '') + (S.connection ? card('active', 'Active', sm.active, 'good') + card('withdrawn', 'Suspended / revoked', sm.withdrawn, sm.withdrawn ? 'bad' : '') : '')
+    + card('expiring', 'Expiring ≤ 30 days', sm.expiring, sm.expiring ? 'warn' : '') + card('expired', 'Expired', sm.expired, sm.expired ? 'bad' : '')
+    + (S.connection ? card('over', 'Over a limit', sm.over_limit, sm.over_limit ? 'warn' : '') + card('unregistered', 'Not registered', sm.unregistered, sm.unregistered ? 'warn' : '') : '');
+  const list = S.licenses.filter(matches);
+  $('count').textContent = list.length === S.licenses.length ? '' : `${list.length} of ${S.licenses.length} shown`;
+  $('rows').innerHTML = list.length ? list.map(l => `<tr data-id="${esc(l.id)}">
+      <td><div class="cust">${esc(l.customer || '(unnamed)')}</div><div class="sub mono">${esc(l.id)}</div>${l.note ? `<div class="sub">${esc(l.note)}</div>` : ''}</td>
+      <td class="mono">${esc(l.machine)}${l.other_computer ? '<div><span class="pill warn" title="A computer other than the licensed one has checked in with this license">other computer seen</span></div>' : ''}</td>
+      <td>${emp(l.max_employees)}<div class="sub">${co(l.max_companies)}</div></td>
+      <td>${l.last_check_at ? `<span class="${l.over_limit ? 'pill warn' : ''}">${l.last_employees ?? '?'} / ${lim(l.max_employees)} emp</span><div class="sub">${l.last_companies ?? '?'} / ${lim(l.max_companies)} companies · v${esc(l.last_version || '?')}</div>` : '<span class="sub">—</span>'}</td>
+      <td>${fmtDate(l.expires)}<div>${expiryPill(l)}</div></td>
+      <td>${statusPill(l)}${l.message ? `<div class="sub">${esc(l.message)}</div>` : ''}${l.unsynced ? '<div><span class="pill info" title="You issued a newer key; Cloudflare still holds the old one">newer key not registered</span></div>' : ''}</td>
+      <td>${l.last_check_at ? esc(ago(l.last_check_at)) : S.connection && l.registered ? '<span class="sub">never</span>' : '<span class="sub">—</span>'}</td>
+      <td><div class="acts"><button class="sm" data-renew="${esc(l.id)}" ${S.can_issue && l.local ? '' : 'disabled'}>Renew</button><button class="sm" data-open="${esc(l.id)}">Manage</button></div></td></tr>`).join('')
+    : `<tr><td colspan="8" class="empty">${S.licenses.length ? 'No license matches.' : 'No licenses yet. Click “Issue license” to make the first one.'}</td></tr>`;
+}
+
+async function load() {
+  try { S = await api('GET', '/api/state'); render(); } catch (e) { $('sub').textContent = e.message; toast(e.message, true); }
+}
+const dlg = $('dlg');
+const openDlg = html => { $('dlg-body').innerHTML = html; if (!dlg.open) dlg.showModal(); };
+const closeDlg = () => dlg.close();
+dlg.addEventListener('click', e => { if (e.target === dlg || e.target.closest('[data-x]')) closeDlg(); });
+
+// ----- Issue / renew -----
+function issueDialog(from = null) {
+  const renew = Boolean(from);
+  const today = new Date();
+  openDlg(`<form id="f">
+    <h2>${renew ? `Renew ${esc(from.customer)}` : 'Issue a license'}</h2>
+    <p class="lead">${renew ? 'A new key for the same license ID and computer. Customers who are online receive it automatically; send it to the others.' : 'The customer sends you their computer code from StaffPay → Settings → License.'}</p>
+    <div class="row" style="margin-bottom:12px"><div class="seg" id="mode"><button type="button" data-m="paid" class="on">Paid license</button><button type="button" data-m="trial">Trial extension</button></div></div>
+    <div class="grid">
+      <label class="full">Customer<input name="customer" required maxlength="80" value="${esc(from?.customer || '')}"></label>
+      <label class="full">Computer code<input name="machine" required placeholder="ABCD-EF01-2345-6789-ABCD" class="mono" value="${esc(from?.machine || '')}" ${renew ? 'readonly' : ''} autocomplete="off" spellcheck="false"></label>
+      <div class="full grid" id="paid">
+        <label>Employees<input name="employees" type="number" min="1" step="1" value="${esc(from?.max_employees ?? 25)}"></label>
+        <label>Companies<input name="companies" value="${esc(from ? lim(from.max_companies) === '∞' ? 'unlimited' : from.max_companies : 1)}" placeholder="a number, or unlimited"></label>
+      </div>
+      <label class="full" style="margin-top:-4px"><span id="days-label">Valid for (days)</span><input name="days" type="number" min="1" max="3650" value="365">
+        <span class="row chips" style="margin-top:6px" id="chips"></span><span class="sub" id="until"></span></label>
+      <label class="full">License ID${renew ? '' : ' (leave empty to generate one)'}<input name="id" class="mono" value="${esc(from?.id || '')}" ${renew ? 'readonly' : ''} placeholder="LIC-…" spellcheck="false"></label>
+      <label class="full">Features / tags (comma separated, shown on their License card)<input name="features" value="${esc((from?.features || []).join(', '))}"></label>
+      <label class="full">Your note (kept on this computer only)<input name="note" maxlength="300" value="${esc(from?.note || '')}" placeholder="Contact, invoice number, …"></label>
+      ${S.connection ? `<label class="full row" style="gap:8px;color:var(--text)"><input type="checkbox" name="publish" checked style="width:auto"> Register with Cloudflare now (needed for pushed renewals and suspending)</label>` : '<div class="full sub">Not connected to Cloudflare: the key is saved in your issued.log; connect later and use “Sync all”.</div>'}
+    </div>
+    <div class="err" id="err"></div>
+    <div class="actions"><button type="button" data-x>Cancel</button><button class="primary" id="go">${renew ? 'Issue renewed key' : 'Issue key'}</button></div></form>`);
+  const f = $('f');
+  let mode = 'paid';
+  const until = () => { const d = Number(f.days.value); $('until').textContent = d > 0 ? `Valid until ${fmtDate(new Date(today.getTime() + d * 86400000).toISOString().slice(0, 10))}` : ''; };
+  const chips = () => { $('chips').innerHTML = (mode === 'trial' ? [3, 7, 14, 30] : [30, 90, 365, 730]).map(d => `<button type="button" data-d="${d}">${d} days</button>`).join(''); };
+  chips(); until();
+  $('chips').onclick = e => { const b = e.target.closest('[data-d]'); if (b) { f.days.value = b.dataset.d; until(); } };
+  f.days.oninput = until;
+  $('mode').onclick = e => {
+    const b = e.target.closest('[data-m]'); if (!b) return;
+    mode = b.dataset.m;
+    [...$('mode').children].forEach(x => x.classList.toggle('on', x === b));
+    $('paid').style.display = mode === 'trial' ? 'none' : '';
+    $('days-label').textContent = mode === 'trial' ? 'Extra trial days (1–90) — no employee or company limits' : 'Valid for (days)';
+    f.days.value = mode === 'trial' ? 7 : 365; f.days.max = mode === 'trial' ? 90 : 3650;
+    chips(); until();
+  };
+  f.onsubmit = async ev => {
+    ev.preventDefault();
+    $('go').disabled = true; $('err').textContent = '';
+    const body = { customer: f.customer.value, machine: f.machine.value, id: f.id.value, features: f.features.value, note: f.note.value, publish: Boolean(f.publish?.checked) };
+    if (mode === 'trial') body.trial = f.days.value; else { body.employees = f.employees.value; body.companies = f.companies.value; body.days = f.days.value; }
+    try { const r = await api('POST', '/api/issue', body); S = r.state; render(); keyDialog(r); } catch (e) { $('err').textContent = e.message; $('go').disabled = false; }
+  };
+}
+
+const message = (l, key) => `Hello,\n\nHere is your StaffPay license key${l.customer ? ` for ${l.customer}` : ''}.\n\nTo activate it:\n1. Open StaffPay and go to Settings → License.\n2. Paste the key below into "License key" and click "Activate key".\n\nLicense: ${emp(l.max_employees)}, ${co(l.max_companies)}, valid until ${fmtDate(l.expires)}.\nThis key works only on the computer with code ${l.machine}.\n\nKey:\n${key}\n`;
+function keyDialog(r) {
+  const l = r.license;
+  openDlg(`<h2>Key ready</h2>
+    <p class="lead">${esc(l.customer)} · ${emp(l.max_employees)} · ${co(l.max_companies)} · valid until ${fmtDate(l.expires)} · <span class="mono">${esc(l.id)}</span></p>
+    ${r.published ? '<p class="ok">✓ Registered with Cloudflare</p>' : r.publish_error ? `<p class="err">Saved here, but registering with Cloudflare failed: ${esc(r.publish_error)}</p>` : ''}
+    <div class="keybox" id="kb">${esc(r.key)}</div>
+    <div class="actions" style="justify-content:flex-start"><button class="primary" id="c1">Copy key</button><button id="c2">Copy message for the customer</button><button id="c3">Download .txt</button></div>
+    <div class="actions"><button data-x>Done</button></div>`);
+  $('c1').onclick = () => copy(r.key, 'Key copied');
+  $('c2').onclick = () => copy(message(l, r.key), 'Message copied');
+  $('c3').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([message(l, r.key)], { type: 'text/plain' })); a.download = `${l.customer.replace(/[^\w]+/g, '_')}-${l.id}.txt`; a.click(); };
+}
+
+// ----- Manage one license -----
+async function manage(id) {
+  const l = S.licenses.find(x => x.id === id);
+  if (!l) return;
+  openDlg('<div class="dlg-inner"><p class="lead">Loading…</p></div>');
+  let d = { key: null, history: [], machines: [], recent: [] };
+  try { d = await api('GET', `/api/licenses/${encodeURIComponent(id)}`); } catch (e) { toast(e.message, true); }
+  const withdrawn = l.status === 'suspended' || l.status === 'revoked';
+  openDlg(`<h2>${esc(l.customer || id)} <span style="vertical-align:middle">${statusPill(l)}</span></h2>
+    <p class="lead mono">${esc(l.id)}</p>
+    <dl class="kv">
+      <dt>Computer</dt><dd class="mono">${esc(l.machine)}</dd>
+      <dt>Limits</dt><dd>${emp(l.max_employees)} · ${co(l.max_companies)}</dd>
+      <dt>Issued → expires</dt><dd>${fmtDate(l.issued)} → ${fmtDate(l.expires)} ${expiryPill(l)}</dd>
+      <dt>Tags</dt><dd>${l.features.length ? l.features.map(f => `<span class="pill">${esc(f)}</span>`).join(' ') : '—'}</dd>
+      ${l.message ? `<dt>Message shown to customer</dt><dd>${esc(l.message)}</dd>` : ''}
+      <dt>Last check-in</dt><dd>${l.last_check_at ? `${esc(ago(l.last_check_at))} · v${esc(l.last_version || '?')} · ${emp(l.last_employees ?? '?')}, ${co(l.last_companies ?? '?')}` : S.connection ? 'never' : 'Cloudflare not connected'}</dd>
+    </dl>
+    ${l.unsynced ? '<div class="banner" style="background:var(--info-bg);color:var(--info)">You issued a newer key than the one Cloudflare holds. Register it so online customers receive it.</div>' : ''}
+    <div class="row">
+      ${S.connection && l.registered ? (withdrawn ? '<button class="primary" id="a-reinstate">Reinstate</button>' : '<button id="a-suspend">Suspend…</button><button class="danger" id="a-revoke">Revoke…</button>') : ''}
+      ${S.connection && l.local && (!l.registered || l.unsynced) ? '<button class="primary" id="a-register">Register with Cloudflare</button>' : ''}
+      ${l.local && S.can_issue ? '<button id="a-renew">Renew…</button>' : ''}
+      ${S.connection && l.registered ? '<button class="danger" id="a-delete">Remove from Cloudflare</button>' : ''}
+    </div>
+    <label style="margin-top:14px">Your note (this computer only)<input id="note" maxlength="300" value="${esc(l.note)}"><span class="row" style="margin-top:6px"><button class="sm" id="a-note">Save note</button></span></label>
+    ${d.key ? `<h3>Current key</h3><div class="keybox">${esc(d.key)}</div><div class="actions" style="justify-content:flex-start"><button class="sm" id="k1">Copy key</button><button class="sm" id="k2">Copy message for the customer</button></div>` : '<h3>Key</h3><p class="sub">This license was not issued from this computer, so its key is not here.</p>'}
+    ${d.history.length > 1 ? `<h3>Keys issued (${d.history.length})</h3><ul class="list">${d.history.map((h, i) => `<li><span>${i === 0 ? '<b>current</b> · ' : ''}issued ${fmtDate(h.issued)} · until ${fmtDate(h.expires)} · ${lim(h.max_employees)} emp / ${lim(h.max_companies)} co</span><button class="sm" data-copy="${i}">Copy</button></li>`).join('')}</ul>` : ''}
+    ${d.machines.length ? `<h3>Computers that checked in</h3><ul class="list">${d.machines.map(m => `<li><span class="mono">${esc(m.machine)}</span><span>${m.checkins}× · ${esc(ago(m.last_at))} ${m.is_licensed_machine ? '' : '<span class="pill warn">not the licensed computer</span>'}</span></li>`).join('')}</ul>` : ''}
+    ${d.recent.length ? `<h3>Recent check-ins</h3><ul class="list">${d.recent.slice(0, 8).map(r => `<li><span>${esc(ago(r.at))} · v${esc(r.version || '?')}</span><span>${r.employees ?? '?'} emp · ${r.companies ?? '?'} co · ${esc(r.ip || '')}</span></li>`).join('')}</ul>` : ''}
+    <div class="actions"><button data-x>Close</button></div>`);
+  const act = async (fn, ok) => { try { S = await fn(); render(); toast(ok); manage(id); } catch (e) { toast(e.message, true); } };
+  const set = (status, msg = '') => act(() => api('POST', `/api/licenses/${encodeURIComponent(id)}/status`, { status, message: msg }), status === 'active' ? 'Reinstated' : `License ${status}`);
+  const ask = (status) => {
+    openDlg(`<form id="mf"><h2>${status === 'suspended' ? 'Suspend' : 'Revoke'} ${esc(l.customer)}</h2>
+      <p class="lead">The customer's StaffPay becomes read-only the next time it reaches Cloudflare. They can still view and back up their data.</p>
+      <label>Message they will see (optional)<input name="m" maxlength="200" placeholder="${status === 'suspended' ? 'Payment overdue — call 98400 00000' : 'License withdrawn'}" autofocus></label>
+      <div class="actions"><button type="button" id="back">Cancel</button><button class="primary danger" style="background:var(--bad);border-color:var(--bad)">${status === 'suspended' ? 'Suspend' : 'Revoke'}</button></div></form>`);
+    $('back').onclick = () => manage(id);
+    $('mf').onsubmit = ev => { ev.preventDefault(); set(status, $('mf').m.value); };
+  };
+  $('a-reinstate')?.addEventListener('click', () => set('active'));
+  $('a-suspend')?.addEventListener('click', () => ask('suspended'));
+  $('a-revoke')?.addEventListener('click', () => ask('revoked'));
+  $('a-register')?.addEventListener('click', () => act(() => api('POST', `/api/licenses/${encodeURIComponent(id)}/register`, {}), 'Registered with Cloudflare'));
+  $('a-renew')?.addEventListener('click', () => issueDialog(l));
+  $('a-delete')?.addEventListener('click', () => { if (confirm(`Remove ${l.customer} from Cloudflare?\n\nTheir key still works offline; they just stop being checked, and you lose the check-in history. Your issued.log is untouched.`)) act(() => api('DELETE', `/api/licenses/${encodeURIComponent(id)}`), 'Removed from Cloudflare'); });
+  $('a-note').onclick = () => act(() => api('POST', `/api/licenses/${encodeURIComponent(id)}/note`, { note: $('note').value }), 'Note saved');
+  $('k1')?.addEventListener('click', () => copy(d.key, 'Key copied'));
+  $('k2')?.addEventListener('click', () => copy(message(l, d.key), 'Message copied'));
+  document.querySelectorAll('[data-copy]').forEach(b => (b.onclick = () => copy(d.history[b.dataset.copy].key, 'Key copied')));
+}
+
+// ----- Connect -----
+function connectDialog() {
+  openDlg(`<form id="cf"><h2>Cloudflare connection</h2>
+    <p class="lead">${S.connection ? `Connected to <b>${esc(S.connection.url)}</b>${S.connection.from_env ? ' (set by environment variables)' : ''}.` : 'Optional. Connect your deployed license Worker to see live status and suspend, revoke or renew. Without it this console still issues keys and keeps your history.'}</p>
+    <div class="grid"><label class="full">Worker address<input name="url" placeholder="https://staffpay-license.<you>.workers.dev" value="${esc(S.connection?.url || '')}" spellcheck="false"></label>
+    <label class="full">Admin token<input name="token" type="password" placeholder="the ADMIN_TOKEN secret" autocomplete="off"></label></div>
+    <div class="sub" style="margin-top:8px">Saved on this computer only (${esc(S.keys_dir)}/console.json, owner-readable). Deploy steps: licensing-server/README.md</div>
+    <div class="err" id="err"></div>
+    <div class="actions">${S.connection && !S.connection.from_env ? '<button type="button" class="danger" id="dc">Disconnect</button>' : ''}<span style="flex:1"></span><button type="button" data-x>Cancel</button><button class="primary" id="go">Test &amp; save</button></div></form>`);
+  $('cf').onsubmit = async ev => { ev.preventDefault(); $('go').disabled = true; $('err').textContent = ''; try { S = await api('POST', '/api/connect', { url: $('cf').url.value, token: $('cf').token.value }); render(); closeDlg(); toast('Connected'); } catch (e) { $('err').textContent = e.message; $('go').disabled = false; } };
+  $('dc')?.addEventListener('click', async () => { S = await api('POST', '/api/disconnect', {}); render(); closeDlg(); toast('Disconnected'); });
+}
+
+// ----- wiring -----
+$('btn-issue').onclick = () => issueDialog();
+$('conn').onclick = connectDialog;
+$('btn-sync').onclick = async () => {
+  if (!confirm('Register every key in your issued.log with Cloudflare? (Existing licenses keep their suspended / revoked status.)')) return;
+  $('btn-sync').disabled = true;
+  try { const r = await api('POST', '/api/sync', {}); S = r.state; render(); const bad = r.results.filter(x => !x.ok); toast(bad.length ? `${bad.length} failed: ${bad[0].error}` : `Registered ${r.results.length} license${r.results.length === 1 ? '' : 's'}`, bad.length > 0); } catch (e) { toast(e.message, true); }
+  render();
+};
+$('q').oninput = e => { q = e.target.value.trim(); render(); };
+$('filter').onchange = e => { filter = e.target.value; render(); };
+$('cards').onclick = e => { const b = e.target.closest('[data-f]'); if (b) { filter = filter === b.dataset.f ? '' : b.dataset.f; $('filter').value = filter; render(); } };
+$('rows').onclick = e => {
+  const r = e.target.closest('[data-renew]'); if (r) return issueDialog(S.licenses.find(l => l.id === r.dataset.renew));
+  const o = e.target.closest('[data-open]'); if (o) return manage(o.dataset.open);
+  const tr = e.target.closest('tr[data-id]'); if (tr && !e.target.closest('button')) manage(tr.dataset.id);
+};
+load();
+setInterval(() => { if (!dlg.open) load(); }, 60000);
+</script>
+</body>
+</html>

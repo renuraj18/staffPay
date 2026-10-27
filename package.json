@@ -5,16 +5,18 @@
   "private": true,
   "description": "Upload a biometric attendance workbook and calculate monthly staff salary",
   "repository": "github:renuraj18/staffPay",
+  "licenseCloud": "https://staffpay-license.renuraj18.workers.dev",
   "main": "server.js",
   "bin": "server.js",
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
     "test": "node --test tests/*.test.js",
+    "licenses": "node tools/license-console.js",
     "build:exe": "pkg . --targets node22-win-x64 --output dist/StaffPay.exe"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22.13"
   },
   "pkg": {
     "scripts": [

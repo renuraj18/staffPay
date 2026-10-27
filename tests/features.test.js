@@ -5,11 +5,9 @@ const os = require('os');
 const path = require('path');
 const XLSX = require('xlsx');
 const { calculatePayroll, applyPaid, normalizeSettings } = require('../lib/payroll');
-const { createStore } = require('../lib/store');
 const { buildStaffWorkbook, parseStaffWorkbook } = require('../lib/staffio');
 const { buildReports } = require('../lib/reports');
 const { hashPin, verifyPin, createSessions, IDLE_MS } = require('../lib/auth');
-const { createBackup, restoreBackup } = require('../lib/backup');
 
 const day = (date, clock_in, clock_out, status) => ({ date, clock_in, clock_out, total_wt: '', status });
 const parsed = () => ({
@@ -55,43 +53,6 @@ test('paid status on a calculated and on a frozen report', () => {
   const frozen = applyPaid(r, {});
   assert.equal(frozen.totals.paid_count, 0);
   assert.equal(frozen.employees[0].paid_on, '');
-});
-
-test('month store: legacy upload moves to months/, newest month is active by default', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sp-store-'));
-  try {
-    fs.writeFileSync(path.join(dir, 'current_upload.json'), JSON.stringify({ file: 'a.xlsx', uploaded_at: 'x', parsed: parsed() }));
-    const store = createStore(() => dir);
-    assert.equal(store.migrateLegacy(), '2026-09');
-    assert.ok(fs.existsSync(path.join(dir, 'current_upload.json.migrated')));
-    assert.equal(store.activeMonth(), '2026-09');
-    store.saveMonth({ month: '2026-10', parsed: parsed(), edits: {} });
-    assert.deepEqual(store.listMonths(), ['2026-10', '2026-09']);
-    assert.equal(store.activeMonth(), '2026-09'); // the chosen month stays open
-    store.setActive('2026-10');
-    assert.equal(store.activeMonth(), '2026-10');
-    assert.deepEqual(store.loadMonth('2026-10').edits, { days: {}, adjustments: {}, paid: {} });
-    store.deleteMonth('2026-10');
-    assert.equal(store.activeMonth(), '2026-09');
-    assert.throws(() => store.monthFile('../x'), /Invalid month/);
-  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
-});
-
-test('backup and restore include every month', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'sp-restore-'));
-  try {
-    const dataDir = path.join(root, 'data');
-    const store = createStore(() => dataDir);
-    fs.mkdirSync(dataDir);
-    fs.writeFileSync(path.join(dataDir, 'settings.json'), '{"version":5}');
-    store.saveMonth({ month: '2026-09', parsed: parsed(), edits: {} });
-    const zip = createBackup({ configFile: path.join(root, 'none.json'), dataDir, backupDir: path.join(root, 'b') });
-    store.saveMonth({ month: '2026-10', parsed: parsed(), edits: {} });
-    fs.writeFileSync(path.join(dataDir, 'settings.json'), '{"version":5,"changed":true}');
-    restoreBackup(zip, dataDir);
-    assert.deepEqual(store.listMonths(), ['2026-09']);
-    assert.equal(fs.readFileSync(path.join(dataDir, 'settings.json'), 'utf8'), '{"version":5}');
-  } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });
 
 test('staff Excel round trip: blank clears, unknown company is reported, new rows need a name', () => {

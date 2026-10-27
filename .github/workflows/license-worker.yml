@@ -1,0 +1,196 @@
+name: License service (Cloudflare)
+
+# Deploys licensing-server/ (the Cloudflare Worker + D1 database behind StaffPay's optional license check).
+#   - Pull request touching the service:   tests + a dry-run bundle (no Cloudflare access needed)
+#   - Push to main touching the service:   tests -> apply database schema -> deploy -> smoke test
+#   - Manual run (Actions tab):            same, plus optional first-time helpers (create database, upload secrets)
+# One-time setup: docs/DEPLOY-CLOUDFLARE.md.
+
+on:
+  pull_request:
+    paths:
+      - 'licensing-server/**'
+      - 'lib/cloud.js'
+      - 'lib/license.js'
+      - 'lib/license-keys.js'
+      - 'tests/cloud.test.js'
+      - 'tests/console.test.js'
+      - '.github/workflows/license-worker.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'licensing-server/**'
+      - 'lib/license-keys.js'
+      - '.github/workflows/license-worker.yml'
+  workflow_dispatch:
+    inputs:
+      create_database:
+        description: 'FIRST TIME ONLY: create the D1 database and print its id (then put the id in licensing-server/wrangler.toml)'
+        type: boolean
+        default: false
+      sync_secrets:
+        description: 'Upload CLOUD_PRIVATE_KEY, LICENSE_PUBLIC_KEY and ADMIN_TOKEN from the GitHub secrets of the same name'
+        type: boolean
+        default: false
+  schedule:
+    - cron: '17 3 * * 0'   # weekly database backup (only if the repository variable LICENSE_DB_BACKUP is "true")
+
+permissions:
+  contents: read
+
+concurrency:
+  group: license-worker-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Tests and dry run
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            licensing-server/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - name: Install the Worker tooling
+        working-directory: licensing-server
+        run: npm ci
+      - name: Bundle the Worker (dry run, nothing is uploaded)
+        working-directory: licensing-server
+        run: npm run dry-run
+
+  create-database:
+    name: Create the D1 database (first time)
+    if: github.event_name == 'workflow_dispatch' && inputs.create_database
+    needs: check
+    runs-on: ubuntu-latest
+    environment: cloudflare
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: licensing-server/package-lock.json }
+      - working-directory: licensing-server
+        run: npm ci
+      - name: Create it and show the id
+        working-directory: licensing-server
+        run: |
+          npx wrangler d1 create staffpay-license 2>&1 | tee create.log || true
+          id=$(grep -oE '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}' create.log | head -1 || true)
+          {
+            echo '## D1 database'
+            if [ -n "$id" ]; then
+              echo "Created. Put this in \`licensing-server/wrangler.toml\`, commit and push:"
+              echo
+              echo "    database_id = \"$id\""
+            else
+              echo 'No new id was printed — the database probably exists already. Find its id with `npx wrangler d1 list`.'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  deploy:
+    name: Deploy to Cloudflare
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && !inputs.create_database)
+    needs: check
+    runs-on: ubuntu-latest
+    environment: cloudflare
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: licensing-server/package-lock.json
+
+      - name: Check the settings
+        run: |
+          missing=0
+          [ -n "$CLOUDFLARE_API_TOKEN" ]  || { echo "::error::The CLOUDFLARE_API_TOKEN secret is not set"; missing=1; }
+          [ -n "$CLOUDFLARE_ACCOUNT_ID" ] || { echo "::error::The CLOUDFLARE_ACCOUNT_ID secret is not set"; missing=1; }
+          if grep -q 'REPLACE_WITH_ID' licensing-server/wrangler.toml; then
+            echo "::error::licensing-server/wrangler.toml still has the placeholder database_id. Run this workflow once with 'create_database' ticked, then put the id in the file."
+            missing=1
+          fi
+          node -e "if(!require('./lib/license-keys').cloud){console.error('::error::lib/license-keys.js has no cloud public key (node tools/make-license.js --init-cloud)');process.exit(1)}" || missing=1
+          exit $missing
+
+      - name: Install the Worker tooling
+        working-directory: licensing-server
+        run: npm ci
+
+      - name: Apply the database schema (safe to repeat)
+        working-directory: licensing-server
+        run: npx wrangler d1 execute staffpay-license --remote --file=schema.sql
+
+      - name: Deploy the Worker
+        id: deploy
+        working-directory: licensing-server
+        run: |
+          npx wrangler deploy 2>&1 | tee deploy.log
+          url=$(grep -oE 'https://[A-Za-z0-9._-]+\.workers\.dev' deploy.log | head -1 || true)
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+
+      - name: Upload the Worker secrets (only when asked)
+        if: github.event_name == 'workflow_dispatch' && inputs.sync_secrets
+        working-directory: licensing-server
+        env:
+          CLOUD_PRIVATE_KEY: ${{ secrets.CLOUD_PRIVATE_KEY }}
+          LICENSE_PUBLIC_KEY: ${{ secrets.LICENSE_PUBLIC_KEY }}
+          ADMIN_TOKEN: ${{ secrets.ADMIN_TOKEN }}
+        run: |
+          for name in CLOUD_PRIVATE_KEY LICENSE_PUBLIC_KEY ADMIN_TOKEN; do
+            value="${!name}"
+            [ -n "$value" ] || { echo "::error::The GitHub secret $name is not set"; exit 1; }
+            printf '%s' "$value" | npx wrangler secret put "$name"
+          done
+
+      - name: Smoke test the live service
+        env:
+          URL: ${{ vars.LICENSE_WORKER_URL || steps.deploy.outputs.url }}
+        run: |
+          if [ -z "$URL" ]; then echo "::warning::Could not work out the Worker address; set the repository variable LICENSE_WORKER_URL"; exit 0; fi
+          node licensing-server/smoke-test.js "$URL"
+          {
+            echo '## License service deployed'
+            echo
+            echo "Address: \`$URL\`"
+            echo
+            echo 'To let StaffPay use it, set in `package.json`:'
+            echo
+            echo "    \"licenseCloud\": \"$URL\""
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  backup:
+    name: Weekly database backup
+    if: github.event_name == 'schedule' && vars.LICENSE_DB_BACKUP == 'true'
+    runs-on: ubuntu-latest
+    environment: cloudflare
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: licensing-server/package-lock.json }
+      - working-directory: licensing-server
+        run: npm ci
+      - name: Export the database
+        working-directory: licensing-server
+        run: npx wrangler d1 export staffpay-license --remote --output=staffpay-license-backup.sql
+      - uses: actions/upload-artifact@v4
+        with:
+          name: staffpay-license-backup
+          path: licensing-server/staffpay-license-backup.sql
+          retention-days: 30
+          if-no-files-found: error
