@@ -1,0 +1,14 @@
+{
+  "name": "staffpay-license-worker",
+  "private": true,
+  "description": "StaffPay license service (Cloudflare Worker + D1)",
+  "scripts": {
+    "dev": "node dev-server.mjs",
+    "deploy": "wrangler deploy",
+    "dry-run": "wrangler deploy --dry-run --outdir .wrangler-dry",
+    "schema": "wrangler d1 execute staffpay-license --remote --file=schema.sql"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

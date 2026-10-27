@@ -19,7 +19,10 @@ npm run dev      # auto-restart on changes
 npm test
 npm run build:exe   # dist/StaffPay.exe (Windows, Node bundled)
 ```
-Requires Node.js 20+.
+Requires Node.js 22.13+ (the database uses Node's built-in SQLite).
+
+## Managing the product
+**[docs/MANAGEMENT-GUIDE.md](docs/MANAGEMENT-GUIDE.md)** covers everything you do around StaffPay: license keys (employee and company limits), the free trial and licensing server, releases and updates, onboarding a customer, users and roles, backups and restore, data-health and tamper alerts, a troubleshooting runbook and checklists.
 
 ## Git workflow
 - `main` is always releasable. Work on a branch (`feature/…`, `fix/…`), open a pull request; the **CI** workflow runs the tests on every push and PR.
@@ -37,7 +40,7 @@ Requires Node.js 20+.
 - **Fines** = late arrivals × late fine + missing Clock In/Out × missing punch fine
 - **Net** = base − attendance deduction − fines
 
-Late means Clock In after the employee's shift login time plus grace. Early leave is not marked. Saturday and Sunday are working days: the device's "Week Off" is ignored, a weekend day with punches is a normal workday and one without punches is an absence (switchable in Salary rules). Sunday ends at 14:30, so leaving then is a full day. A day with a clock-out but no clock-in is Present with a missing punch fine (never late); a single evening punch that the device put under Clock In is read as the clock-out. Holidays are paid; absent days are not fined for missing punches. Missing punches are highlighted in orange.
+Late means Clock In after the employee's shift login time plus grace. Early leave is not marked. Weekly offs and holidays come from the **leave calendar** in Salary rules (Saturdays by week of the month, Sunday, and a public/local holiday list); by default every day is a working day, the device's "Week Off" mark is judged by punches and a day with no punches is an absence. A working Sunday ends at 15:00 by default, so leaving then is a full day. A day with a clock-out but no clock-in is Present with a missing punch fine (never late); a single evening punch that the device put under Clock In is read as the clock-out. Calendar holidays and weekly offs are paid; absent days are not fined for missing punches. Missing punches are highlighted in orange.
 
 Rules, shifts and staff salaries are editable in the app and saved to `data/settings.json`. The last uploaded sheet is kept in `data/current_upload.json`, so the report survives a restart.
 

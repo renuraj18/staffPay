@@ -1,0 +1,12 @@
+name = "staffpay-license"
+main = "worker.mjs"
+compatibility_date = "2025-01-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "staffpay-license"
+database_id = "fc09ac42-e481-477c-8588-6525fd841a88"
+
+# Daily clean-up of old check-ins.
+[triggers]
+crons = ["0 3 * * *"]
