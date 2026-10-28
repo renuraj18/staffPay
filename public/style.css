@@ -1011,3 +1011,11 @@ label.is-off { opacity: .55; }
 .cloud-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border-radius: var(--radius-sm); background: var(--off-bg); }
 .cloud-status { font-weight: 600; font-size: 13px; }
 .cloud-status.bad { color: var(--bad); }
+
+.avatar.has-photo { background: none; box-shadow: none; overflow: hidden; }
+.avatar.has-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.photo-row { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+.photo-big { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; flex: none; }
+.photo-big.none { display: grid; place-items: center; font-size: 24px; font-weight: 700; color: var(--accent); background: var(--accent-soft); }
+.photo-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.photo-actions .hint { flex-basis: 100%; }

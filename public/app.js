@@ -7,7 +7,7 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const fmtDate = iso => { const [y, m, d] = iso.split('-').map(Number); return `${d} ${MONTHS[m - 1]} ${y}`; };
 // Avatar colour from the name, so each person keeps their colour.
-const avatar = name => `<span class="avatar" style="--h:${[...String(name || '')].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7)}">${esc(initials(name))}</span>`;
+const avatar = (name, photo) => photo ? `<span class="avatar has-photo"><img src="${esc(photo)}" alt=""></span>` : `<span class="avatar" style="--h:${[...String(name || '')].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7)}">${esc(initials(name))}</span>`;
 const initials = name => String(name || '?').trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
 const ICON = {
   chev: '<svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>',
@@ -401,7 +401,7 @@ function renderSalary() {
     const adj = adjustOf(e);
     const row = `
       <tr class="emp ${open ? 'open' : ''} ${e.paid_on ? 'is-paid' : ''}" data-id="${esc(e.id)}">
-        <td><div class="person">${ICON.chev}${avatar(e.name)}
+        <td><div class="person">${ICON.chev}${avatar(e.name, settings.staff[e.id]?.photo)}
           <div><div class="name">${esc(e.name)}</div><div class="id">#${esc(e.id)}${e.corrections ? ` · <span class="corr-note" title="Days corrected by hand">✎ ${e.corrections}</span>` : ''}</div></div></div></td>
         <td><span class="pill shift" title="${esc(e.shift_time)}">${esc(e.shift_name)}</span></td>
         <td>${e.company_name ? `<span class="pill company">${esc(e.company_name)}</span>` : '<span class="dim">–</span>'}</td>
@@ -928,7 +928,7 @@ function renderStaff() {
     const tag = s.left_on ? `<span class="left-tag">left ${esc(fmtDate(s.left_on))}</span>` : s.inSheet ? '' : '<span class="dim">not in this month</span>';
     return `<tr data-id="${esc(s.id)}" class="staff-row ${selected.has(s.id) ? 'selected' : ''} ${s.left_on ? 'has-left' : ''} ${drawerId === s.id ? 'current' : ''}" tabindex="0">
       <td class="check"><input type="checkbox" class="pick" ${selected.has(s.id) ? 'checked' : ''} aria-label="Select ${esc(s.name)}"></td>
-      <td><div class="person">${avatar(s.name)}
+      <td><div class="person">${avatar(s.name, s.photo)}
         <div><div class="name">${esc(s.name || 'Unnamed')}</div><div class="id">#${esc(s.id)}${tag ? ` · ${tag}` : ''}</div></div></div></td>
       <td class="col-company">${company ? `<span class="pill company">${esc(company.name)}</span>` : comps.length ? '<span class="pill miss">No company</span>' : '<span class="dim">–</span>'}</td>
       <td class="col-shift"><div class="shift-cell"><b>${esc(shift.name)}</b><div class="sub">${esc(shift.login_time)}–${esc(shift.logout_time)}</div></div></td>
@@ -1093,7 +1093,7 @@ function renderDrawer() {
   const hasNext = (i >= 0 && i < staffRows.length - 1) || (gone && drawerIdx < staffRows.length);
   const comps = companyList();
   $('drawer-body').innerHTML = `
-    <div class="drawer-head">${avatar(s.name)}
+    <div class="drawer-head">${avatar(s.name, s.photo)}
       <div class="drawer-title"><h2>${esc(s.name || 'Unnamed')}</h2>
         <div class="hint">#${esc(id)}${s.device_id && s.device_id !== id ? ` · device ID ${esc(s.device_id)}` : ''}${s.left_on ? ` · <span class="left-tag">left ${esc(fmtDate(s.left_on))}</span>` : ''}</div></div>
       ${i >= 0 || gone ? `<span class="drawer-pos ${gone ? 'pos' : ''}">${gone ? '✓ done' : `${i + 1} / ${staffRows.length}`}</span>
@@ -1106,6 +1106,17 @@ function renderDrawer() {
       <div class="drawer-mini"><span><b>${e.present_days}</b> worked</span><span><b>${e.absences}</b> absent</span><span><b>${e.late_arrivals}</b> late</span>${e.early_leaves ? `<span><b>${e.early_leaves}</b> early</span>` : ''}</div>
       <a class="btn sm" href="${staffDownloadUrl(id)}?inline=1" target="_blank" rel="noopener">${ICON.print} Slip</a></div>` : ''}
     <form class="drawer-form" autocomplete="off">
+      <section class="dsec">
+        <h3><span class="dsec-icon tone-violet">${ICON.people}</span>Profile</h3>
+        <div class="photo-row">
+          ${s.photo ? `<img class="photo-big" src="${esc(s.photo)}" alt="Photo of ${esc(s.name)}">` : `<span class="photo-big none">${esc(initials(s.name))}</span>`}
+          <div class="photo-actions">
+            <label class="btn sm">${s.photo ? 'Change photo' : 'Upload photo'}<input type="file" id="staff-photo" accept="image/*" hidden></label>
+            ${s.photo ? '<button type="button" class="btn sm" id="staff-photo-remove">Remove</button>' : ''}
+            <span class="hint">JPG or PNG; it is cropped to a square and shrunk.</span></div>
+        </div>
+        <label>Date of joining<input class="input" data-field="joined_on" data-key="drawer:joined" type="date" value="${esc(s.joined_on || '')}"></label>
+      </section>
       <section class="dsec">
         <h3><span class="dsec-icon tone-violet">${ICON.building}</span>Work</h3>
         <div class="dgrid">
@@ -1163,6 +1174,31 @@ $('drawer-body').addEventListener('click', e => {
   if (step) stepStaff(Number(step.dataset.step));
 });
 $('drawer-scrim').addEventListener('click', closeStaff);
+// Photo: crop to a centred square, shrink to 240 px and store as a small JPEG.
+function photoToJpeg(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const side = Math.min(img.width, img.height), size = 240;
+      const c = document.createElement('canvas');
+      c.width = c.height = size;
+      c.getContext('2d').drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, size, size);
+      URL.revokeObjectURL(url);
+      resolve(c.toDataURL('image/jpeg', 0.82));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('That file is not an image')); };
+    img.src = url;
+  });
+}
+$('drawer-body').addEventListener('change', async e => {
+  if (e.target.id !== 'staff-photo' || !e.target.files[0] || !drawerId) return;
+  try { await saveSettings({ staff: { [drawerId]: { photo: await photoToJpeg(e.target.files[0]) } } }, 'Photo saved'); }
+  catch (err) { toast(err.message, true); }
+});
+$('drawer-body').addEventListener('click', e => {
+  if (e.target.id === 'staff-photo-remove' && drawerId) saveSettings({ staff: { [drawerId]: { photo: '' } } }, 'Photo removed');
+});
 $('drawer-body').addEventListener('submit', e => e.preventDefault());
 $('drawer-body').addEventListener('keydown', e => {
   if (e.key === 'Enter' && e.target.matches('input.input')) { e.preventDefault(); e.target.blur(); }
@@ -1193,6 +1229,45 @@ document.addEventListener('keydown', e => {
   if (e.target.matches?.('input, select, textarea')) return;
   if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); stepStaff(e.key === 'ArrowDown' ? 1 : -1); }
 });
+
+// Add a person by hand (instead of waiting for an attendance sheet). Use the ID the biometric device gives them
+// so their punches match when the sheet is uploaded.
+function addStaffDialog() {
+  const ids = Object.keys(settings.staff);
+  const nums = ids.map(Number).filter(Number.isFinite);
+  const nextId = String((nums.length ? Math.max(...nums) : 0) + 1);
+  const comps = companyList();
+  openModal(`<form id="add-staff-form" autocomplete="off">
+    <h2>Add staff</h2>
+    <p class="hint">Use the same ID the attendance device uses for this person, so their punches match when you upload a sheet.</p>
+    <label class="field-label">Staff ID<input class="input" name="id" value="${esc(nextId)}" maxlength="64" autofocus></label>
+    <label class="field-label">Name<input class="input" name="name" maxlength="80"></label>
+    <label class="field-label">Company<select class="input" name="company_id">${companyOptions('', comps.length ? '— None —' : 'Add on Companies page')}</select></label>
+    <label class="field-label">Shift<select class="input" name="shift_id">${shiftOptions(savedShifts()[0]?.id)}</select></label>
+    <label class="field-label">Monthly salary <span class="hint">(blank = default)</span><input class="input" name="salary" type="number" min="0" step="1" inputmode="numeric"></label>
+    <p class="lock-error" id="add-staff-error"></p>
+    <div class="modal-actions"><span class="spacer"></span><button type="button" class="btn" data-close>Cancel</button><button class="btn primary">Add</button></div></form>`);
+  $('add-staff-form').addEventListener('submit', async ev => {
+    ev.preventDefault();
+    const d = Object.fromEntries(new FormData($('add-staff-form')));
+    const id = d.id.trim();
+    if (!id) { $('add-staff-error').textContent = 'Enter a staff ID'; return; }
+    if (settings.staff[id]) { $('add-staff-error').textContent = `ID ${id} is already used by ${settings.staff[id].name || 'someone'}`; return; }
+    if (!d.name.trim()) { $('add-staff-error').textContent = 'Enter the name'; return; }
+    const patch = { name: d.name.trim(), shift_id: d.shift_id };
+    if (d.company_id) patch.company_id = d.company_id;
+    if (d.salary !== '') patch.salary = d.salary;
+    try {
+      applyState(await putJson('/api/settings', { staff: { [id]: patch } }));
+      closeModal();
+      staffView = 'active'; staffFilter = 'all'; staffCompanyFilter = 'all'; staffSearch = ''; $('staff-search').value = '';
+      renderAll();
+      toast(`${patch.name} added`, { undo: true });
+      openStaff(id, '');
+    } catch (err) { $('add-staff-error').textContent = err.message; }
+  });
+}
+$('btn-add-staff').addEventListener('click', addStaffDialog);
 
 // ---------- Companies page ----------
 const companyList = () => Object.entries(settings.companies || {}).map(([id, c]) => ({ id, ...c }));
@@ -2218,6 +2293,7 @@ function renderVersion(v) {
   appVersion = v.version;
   $('version').textContent = `StaffPay v${v.version}`;
   $('app-version').textContent = `StaffPay v${v.version}`;
+  $('login-version').textContent = `StaffPay v${v.version}`;
   $('auto-update').checked = v.auto_update;
   $('auto-update-row').classList.toggle('hidden', !v.can_self_update);
   $('no-self-update').classList.toggle('hidden', v.can_self_update);
@@ -2330,6 +2406,7 @@ checkVersion();
 (async function init() {
   try {
     const a = await api('/api/auth');
+    $('login-first').classList.toggle('hidden', !a.default_admin);
     applyMe(a.user, Boolean(a.users_enabled));
     if (!a.unlocked) return showLock();
     await loadApp();

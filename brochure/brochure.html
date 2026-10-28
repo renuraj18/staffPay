@@ -1,0 +1,272 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>StaffPay brochure</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+@page { size: A4; margin: 0; }
+:root { --v:#7c3aed; --p:#db2777; --ink:#1b1740; --mute:#5d5a7a; --soft:#f3efff; --g:linear-gradient(135deg,#6366f1,#a855f7 55%,#ec4899); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: Inter, -apple-system, 'Segoe UI', sans-serif; color: var(--ink); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.page { width: 210mm; height: 297mm; position: relative; overflow: hidden; page-break-after: always; padding: 16mm 15mm 14mm; background: #fff; display: flex; flex-direction: column; }
+.page:last-child { page-break-after: auto; }
+.page::before { content:''; position:absolute; right:-40mm; top:-40mm; width:110mm; height:110mm; border-radius:50%; background: radial-gradient(circle, rgb(168 85 247 / .12), transparent 70%); }
+.eyebrow { font-size: 9pt; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--v); }
+h1 { font-size: 27pt; line-height: 1.12; font-weight: 800; letter-spacing: -.02em; margin: 3mm 0 3mm; }
+h2 { font-size: 19pt; line-height: 1.15; font-weight: 800; letter-spacing: -.01em; margin: 2mm 0 3mm; }
+h3 { font-size: 11.5pt; font-weight: 700; margin-bottom: 1mm; }
+p.lead { font-size: 11pt; line-height: 1.55; color: var(--mute); max-width: 150mm; }
+.shot { border-radius: 4mm; overflow: hidden; box-shadow: 0 6px 22px rgb(60 30 120 / .22), 0 0 0 1px rgb(60 30 120 / .10); background: #fff; }
+.shot img { display: block; width: 100%; }
+.cap { font-size: 8.5pt; color: var(--mute); margin-top: 2mm; }
+ul.tick { list-style: none; display: grid; gap: 2.2mm; margin-top: 3mm; }
+ul.tick li { font-size: 10pt; line-height: 1.42; padding-left: 6.5mm; position: relative; color: #2b2850; }
+ul.tick li::before { content:'✓'; position:absolute; left:0; top:0; width:4.4mm; height:4.4mm; border-radius:50%; background: var(--g); color:#fff; font-size:7pt; font-weight:800; display:grid; place-items:center; line-height:4.4mm; text-align:center; }
+ul.tick b { color: var(--ink); }
+.foot { margin-top: auto; padding-top: 5mm; display: flex; justify-content: space-between; font-size: 8pt; color: var(--mute); }
+.foot b { color: var(--v); }
+.brand { display:flex; align-items:center; gap:3mm; }
+.logo { width: 11mm; height: 11mm; border-radius: 3.2mm; background: var(--g); color:#fff; font-weight:800; font-size: 16pt; display:grid; place-items:center; box-shadow: 0 4px 12px rgb(168 85 247 / .45); }
+.brand span { font-size: 15pt; font-weight: 800; }
+.cols { display:grid; grid-template-columns: 1fr 1fr; gap: 7mm; }
+.card { border: 1px solid #e6e0fa; border-radius: 4mm; padding: 4.5mm; background: #fff; }
+.card p { font-size: 9.2pt; line-height: 1.45; color: var(--mute); }
+.grid3 { display:grid; grid-template-columns: repeat(3,1fr); gap: 4mm; }
+.ico { width: 9mm; height: 9mm; border-radius: 2.8mm; background: var(--soft); display:grid; place-items:center; font-size: 13pt; margin-bottom: 2.5mm; }
+.steps { display:grid; grid-template-columns: repeat(4,1fr); gap: 3mm; margin: 6mm 0; }
+.step { background: var(--soft); border-radius: 4mm; padding: 4mm; }
+.step .n { width: 7mm; height:7mm; border-radius:50%; background: var(--g); color:#fff; font-weight:800; font-size:10pt; display:grid; place-items:center; margin-bottom:2mm; }
+.step p { font-size: 8.8pt; color: var(--mute); line-height: 1.4; }
+.tag { display:inline-block; padding: 1mm 3mm; border-radius: 99px; background: var(--soft); color: var(--v); font-size: 8.5pt; font-weight: 600; margin: 0 1.5mm 1.5mm 0; }
+/* cover */
+.cover { background: linear-gradient(160deg,#1c1a4a 0%,#2d1f7a 55%,#5b21b6 100%); color:#fff; padding: 18mm 16mm 14mm; }
+.cover::before { background: radial-gradient(circle, rgb(236 72 153 / .35), transparent 70%); right:-30mm; top:90mm; width:150mm; height:150mm; }
+.cover h1 { font-size: 36pt; color:#fff; margin-top: 14mm; max-width: 165mm; }
+.cover h1 em { font-style: normal; background: linear-gradient(90deg,#c4b5fd,#f9a8d4); -webkit-background-clip:text; color: transparent; }
+.cover p.lead { color:#d9d3f7; font-size: 12pt; }
+.cover .eyebrow { color:#c4b5fd; }
+.cover .shot { margin-top: 12mm; width: 178mm; box-shadow: 0 18px 50px rgb(0 0 0 / .45); }
+.cover .foot { color:#cfc8f5; }
+.cover .foot b { color:#fff; }
+.pills { display:flex; gap:2.5mm; margin-top:6mm; flex-wrap:wrap; }
+.pills span { padding: 1.6mm 3.6mm; border-radius:99px; background: rgb(255 255 255 / .12); border: 1px solid rgb(255 255 255 / .22); font-size: 9pt; font-weight:600; }
+.cta { background: var(--g); color:#fff; border-radius: 6mm; padding: 9mm; margin-top: 7mm; }
+.cta h2 { color:#fff; margin-top:0; }
+.cta p { color:#f3e8ff; font-size: 10.5pt; line-height:1.5; }
+.cta .mail { display:inline-block; margin-top: 4mm; background:#fff; color: var(--v); font-weight: 800; padding: 3mm 6mm; border-radius: 99px; font-size: 12pt; }
+table.plan { width:100%; border-collapse: collapse; font-size: 9.5pt; margin-top: 3mm; }
+.plan td, .plan th { padding: 2.6mm 3mm; border-bottom: 1px solid #ece7fb; text-align:left; }
+.plan th { color: var(--mute); font-size: 8.5pt; text-transform: uppercase; letter-spacing:.08em; }
+</style></head><body>
+
+<!-- 1 COVER -->
+<section class="page cover">
+  <div class="brand"><div class="logo">₹</div><span>StaffPay</span></div>
+  <h1>From attendance sheet to salary slip — <em>in minutes.</em></h1>
+  <p class="lead">Upload the biometric report. StaffPay works out every employee's salary — late arrivals, early leave, overtime, advances and holidays included — and gives you slips, bank files and reports. Runs on your own computer.</p>
+  <div class="pills"><span>Excel &amp; PDF reports</span><span>Multiple companies</span><span>Works offline</span><span>Salary slips &amp; bank files</span></div>
+  <div class="shot"><img src="img/02-salary.jpg"></div>
+  <div class="foot"><span><b>StaffPay</b> · Payroll made simple</span><span>key2globalexim@gmail.com</span></div>
+</section>
+
+<!-- 2 OVERVIEW -->
+<section class="page">
+  <div class="eyebrow">How it works</div>
+  <h2>Four steps, every month</h2>
+  <p class="lead">No manual calculation and no spreadsheet formulas. Upload once, review, and you are done.</p>
+  <div class="steps">
+    <div class="step"><div class="n">1</div><h3>Upload</h3><p>Drop in the Daily Details Report from your biometric device (Excel or PDF).</p></div>
+    <div class="step"><div class="n">2</div><h3>Calculate</h3><p>Late, early leave, absences, half days, overtime and advances are applied by your rules.</p></div>
+    <div class="step"><div class="n">3</div><h3>Review</h3><p>Click any day to correct it. Add bonuses or deductions. Everything can be undone.</p></div>
+    <div class="step"><div class="n">4</div><h3>Pay &amp; share</h3><p>Download slips, a bank transfer sheet per company and the full salary Excel.</p></div>
+  </div>
+  <h2 style="margin-top:2mm">Why businesses choose StaffPay</h2>
+  <div class="grid3" style="margin-top:3mm">
+    <div class="card"><div class="ico">⚡</div><h3>Saves days of work</h3><p>Hundreds of punches become a finished salary sheet in seconds, with no errors from hand calculation.</p></div>
+    <div class="card"><div class="ico">🏢</div><h3>Many firms, one place</h3><p>Each company has its own bank account, staff and optional salary rules.</p></div>
+    <div class="card"><div class="ico">🔒</div><h3>Your data stays yours</h3><p>Everything lives on your computer. No cloud account and no internet needed to run payroll.</p></div>
+    <div class="card"><div class="ico">⚖️</div><h3>Fair and transparent</h3><p>Every rupee on a slip is explained: rate, deductions, fines, overtime and advances.</p></div>
+    <div class="card"><div class="ico">🛠️</div><h3>Flexible rules</h3><p>Saturday offs, Sunday short days, hourly or fixed late fines, overtime blocks and holidays.</p></div>
+    <div class="card"><div class="ico">👥</div><h3>Safe for teams</h3><p>Sign-in with roles: admins control everything, payroll users only see what they need.</p></div>
+  </div>
+  <div class="card" style="margin-top:8mm; background: var(--soft); border:none; padding:6mm">
+    <h3 style="font-size:13pt">Made for Indian payroll</h3>
+    <p style="margin-top:1.5mm">Amounts in ₹ with Indian digit grouping, daily rate on a 30.5-day basis (editable), Sunday short days, Saturday offs by week, bank IFSC checks, and bank files that choose IFT or NEFT for you.</p>
+    <div style="margin-top:3mm"><span class="tag">Shops</span><span class="tag">Factories</span><span class="tag">Offices</span><span class="tag">Schools</span><span class="tag">Clinics</span><span class="tag">Textiles</span><span class="tag">Agencies</span></div>
+  </div>
+  <div class="foot"><span><b>StaffPay</b> · Payroll made simple</span><span>2</span></div>
+</section>
+
+<!-- 3 SALARY -->
+<section class="page">
+  <div class="eyebrow">Salary</div>
+  <h2>See every rupee, every day</h2>
+  <p class="lead">One screen shows the whole month: totals at the top, each employee below, and a day-by-day calendar one click away.</p>
+  <div class="shot" style="margin-top:6mm"><img src="img/03-salary-detail.jpg"></div>
+  <p class="cap">Open any employee to see their month as a calendar of colour-coded days.</p>
+  <div class="grid3" style="margin-top:6mm">
+    <div class="card"><div class="ico">🔎</div><h3>Search &amp; filter</h3><p>Find anyone by name or ID, or filter by company. Sort by any column.</p></div>
+    <div class="card"><div class="ico">✅</div><h3>Track payment</h3><p>Mark staff as paid and see at a glance who is still pending.</p></div>
+    <div class="card"><div class="ico">➕</div><h3>Adjustments</h3><p>Add a bonus or a deduction to anyone. It appears on the slip and the Excel.</p></div>
+  </div>
+  <ul class="tick" style="grid-template-columns:1fr 1fr; gap:2.2mm 7mm; margin-top:6mm">
+    <li><b>Summary tiles</b> for salaries, deductions, fines, advances and overtime</li>
+    <li><b>Colour-coded days</b>: present, late, half day, absent, off</li>
+    <li><b>Click a day to correct it</b>, with a note that is kept on record</li>
+    <li><b>Lock a month</b> once paid so it can never change by accident</li>
+  </ul>
+  <div class="foot"><span><b>StaffPay</b> · Payroll made simple</span><span>3</span></div>
+</section>
+
+<!-- 4 RULES -->
+<section class="page">
+  <div class="eyebrow">Salary rules</div>
+  <h2>Your policy, built in</h2>
+  <p class="lead">Set the rules once. Change them any time and the month recalculates instantly. A company can follow the defaults or have its own set.</p>
+  <div class="shot" style="margin-top:6mm"><img src="img/04-rules.jpg"></div>
+  <div class="cols" style="margin-top:6mm">
+    <ul class="tick" style="margin-top:0">
+      <li><b>Late arrival</b>: a fixed fine per day, or by the hour from shift start</li>
+      <li><b>Early leave</b> charged the same way, with grace minutes</li>
+      <li><b>Half days and absences</b> deducted at the daily rate</li>
+      <li><b>Missing punch</b> can count as leave</li>
+    </ul>
+    <ul class="tick" style="margin-top:0">
+      <li><b>Overtime incentive</b> in 30-minute blocks, hourly or fixed rate</li>
+      <li><b>Leave calendar</b>: choose which Saturdays and Sundays are off</li>
+      <li><b>Public and local holidays</b>, for everyone or selected companies</li>
+      <li><b>Extra pay</b> for working a day off</li>
+    </ul>
+  </div>
+  <div class="foot"><span><b>StaffPay</b> · Payroll made simple</span><span>4</span></div>
+</section>
+
+<!-- 5 STAFF -->
+<section class="page">
+  <div class="eyebrow">Staff</div>
+  <h2>Everyone in one list</h2>
+  <p class="lead">Add people by hand or let them arrive from the attendance sheet. Status cards show who still needs a salary, bank details or a company.</p>
+  <div class="shot" style="margin-top:6mm"><img src="img/05-staff.jpg"></div>
+  <div style="display:grid; grid-template-columns: 70mm 1fr; gap:8mm; margin-top:7mm; align-items:start">
+    <div class="shot" style="aspect-ratio: 36 / 62; overflow:hidden"><img src="img/06-staff-panel.jpg" style="width:285%; margin-left:-185%"></div>
+    <div>
+      <h3>The employee panel</h3>
+      <p class="lead" style="font-size:10pt">Click anyone to open their panel. Changes save automatically, and the arrow keys step through the list.</p>
+      <ul class="tick">
+        <li><b>Add staff</b> with one button, or <b>import from Excel</b></li>
+        <li><b>Employee photo</b> and <b>date of joining</b></li>
+        <li><b>Salary, shift and company</b> per person, with the daily rate shown</li>
+        <li><b>Bank details</b> for the transfer sheet</li>
+        <li><b>Month-by-month history</b> and advances in the profile</li>
+        <li><b>Mark people as left</b>; their history stays</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span><b>StaffPay</b> · Payroll made simple</span><span>5</span></div>
+</section>
+
+<!-- 6 COMPANIES + SHIFTS -->
+<section class="page">
+  <div class="eyebrow">Companies &amp; shifts</div>
+  <h2>Several firms, different timings</h2>
+  <p class="lead">Each company pays from its own bank account. Shifts set login and logout times and the grace period for lateness.</p>
+  <div class="shot" style="margin-top:6mm"><img src="img/07-companies.jpg"></div>
+  <p class="cap">Each firm shows its staff, net payable and missing bank details, with a bank transfer Excel in one click.</p>
+  <div class="shot" style="margin-top:5mm"><img src="img/08-shifts.jpg"></div>
+  <p class="cap">Group staff into shifts such as General or Early. Late and early-leave are judged against each shift.</p>
+  <div class="foot"><span><b>StaffPay</b> · Payroll made simple</span><span>6</span></div>
+</section>
+
+<!-- 7 ADVANCES + REPORTS -->
+<section class="page">
+  <div class="eyebrow">Advances &amp; reports</div>
+  <h2>Recover advances, understand costs</h2>
+  <div class="shot" style="margin-top:3mm"><img src="img/09-advances.jpg"></div>
+  <p class="cap">Give an advance, set the monthly instalment and StaffPay deducts it until it is repaid. Skip or change any month.</p>
+  <div class="shot" style="margin-top:5mm"><img src="img/10-reports.jpg"></div>
+  <p class="cap">Salary cost by month and by company, plus who is most often absent, late or working overtime.</p>
+  <div class="foot"><span><b>StaffPay</b> · Payroll made simple</span><span>7</span></div>
+</section>
+
+<!-- 8 SLIPS + EXPORTS -->
+<section class="page">
+  <div class="eyebrow">Slips &amp; exports</div>
+  <h2>Ready to hand out and ready to pay</h2>
+  <div class="cols" style="margin-top:4mm; align-items:start; grid-template-columns: 98mm 1fr">
+    <div class="shot"><img src="img/13-slip.jpg"></div>
+    <div>
+      <p class="lead" style="font-size:10.5pt">Every employee gets a one-page A4 salary and attendance statement: attendance tiles, a clear salary breakdown, advances, and a calendar of the whole month.</p>
+      <ul class="tick">
+        <li><b>Slip PDF</b> for one person, or all slips in one PDF to print</li>
+        <li><b>ZIP of slips</b>, one file per employee, named by person and month</li>
+        <li><b>Save to folder</b>: filed by year and month automatically</li>
+        <li><b>Salary Excel</b> with summary, daily attendance, advances and assumptions</li>
+        <li><b>Bank transfer sheet</b> per company, ready for your bank's bulk upload (IFT or NEFT chosen automatically)</li>
+        <li><b>Mark as paid</b> and track who is still pending</li>
+      </ul>
+    </div>
+  </div>
+  <div class="grid3" style="margin-top:8mm">
+    <div class="card"><div class="ico">📊</div><h3>Salary Excel</h3><p>Summary, daily attendance, advances and assumptions in one workbook.</p></div>
+    <div class="card"><div class="ico">🏦</div><h3>Bank file</h3><p>One transfer sheet per company with net salary, ready to upload to your bank.</p></div>
+    <div class="card"><div class="ico">🖨️</div><h3>Print or share</h3><p>Print all slips together or send each person their own PDF.</p></div>
+  </div>
+  <div class="card" style="margin-top:6mm; background: var(--soft); border:none">
+    <h3>Corrections never get lost</h3>
+    <p>Fixed a day by hand? Added a bonus or a deduction? It is shown on the slip, in the Excel and in the activity log, with who did it and when.</p>
+  </div>
+  <div class="foot"><span><b>StaffPay</b> · Payroll made simple</span><span>8</span></div>
+</section>
+
+<!-- 9 SECURITY -->
+<section class="page">
+  <div class="eyebrow">Security &amp; control</div>
+  <h2>Built to be trusted with payroll</h2>
+  <p class="lead">Salary is sensitive. StaffPay keeps it on your computer and adds the safeguards a business expects.</p>
+  <div class="shot" style="margin-top:6mm; position:relative"><img src="img/11-settings.jpg"><div style="position:absolute; left:60.4%; top:21%; width:29.2%; height:5.4%; background:#fff; border:1px solid #d9d4ee; border-radius:1.2mm; font:5.6pt ui-monospace,Menlo,monospace; display:flex; align-items:center; padding-left:1.6mm; color:#1b1740">~/Documents/StaffPay/Backups</div></div>
+  <p class="cap">Settings: backups, folders, updates, users and access, and the activity log.</p>
+  <div style="display:grid; grid-template-columns: 62mm 1fr; gap:8mm; margin-top:6mm; align-items:start">
+    <div class="shot"><img src="img/01-login.jpg" style="height:62mm; object-fit:cover; object-position:center"></div>
+    <ul class="tick" style="margin-top:0">
+      <li><b>Sign-in and roles</b>: admin and payroll users, with optional permissions</li>
+      <li><b>Bank details hidden</b> from users who should not see them</li>
+      <li><b>Activity log</b> of every change, protected against tampering</li>
+      <li><b>Automatic daily backups</b> and a backup before every update</li>
+      <li><b>Health checks</b> warn you early if a data file has a problem</li>
+      <li><b>Undo</b> for mistakes, and <b>locked months</b> that stay final</li>
+    </ul>
+  </div>
+  <div class="foot"><span><b>StaffPay</b> · Payroll made simple</span><span>9</span></div>
+</section>
+
+<!-- 10 GET STARTED -->
+<section class="page">
+  <div class="eyebrow">Get started</div>
+  <h2>Up and running in an afternoon</h2>
+  <div class="grid3" style="margin-top:4mm">
+    <div class="card"><div class="ico">💻</div><h3>Install</h3><p>A simple Windows installer. No admin rights needed. A portable version is also available.</p></div>
+    <div class="card"><div class="ico">🎁</div><h3>Free trial</h3><p>Try every feature for 14 days before you decide.</p></div>
+    <div class="card"><div class="ico">🔄</div><h3>Stays up to date</h3><p>New versions install themselves safely, after an automatic backup.</p></div>
+  </div>
+  <h2 style="margin-top:8mm">What you need</h2>
+  <ul class="tick" style="grid-template-columns:1fr 1fr; gap:2.2mm 7mm">
+    <li>A Windows 10 or 11 computer</li>
+    <li>Your biometric device's <b>Daily Details Report</b> (Excel or PDF)</li>
+    <li>Any modern web browser: StaffPay opens in it</li>
+    <li>No internet needed to run payroll</li>
+  </ul>
+  <h2 style="margin-top:8mm">Plans &amp; pricing</h2>
+  <table class="plan">
+    <tr><th>Plan</th><th>Employees</th><th>Companies</th><th>Price</th></tr>
+    <tr><td><b>Free trial</b> · 14 days</td><td>Unlimited</td><td>Unlimited</td><td><b style="color:var(--v)">Free</b> · all features</td></tr>
+    <tr><td><b>Starter</b></td><td>Up to 20</td><td>1 company</td><td><b>₹2,999</b> / year</td></tr>
+    <tr><td><b>Business</b></td><td>Up to 50</td><td>Up to 3 companies</td><td><b>₹3,999</b> / year</td></tr>
+    <tr><td><b>Enterprise</b></td><td>More than 50</td><td>Unlimited companies</td><td><b>₹4,999</b> / year</td></tr>
+    <tr><td><b>Customization</b></td><td>—</td><td>On request</td><td>Charged extra</td></tr>
+  </table>
+  <p class="cap">Prices are per year. Every plan includes all features. Any customization is charged extra. Licences are issued per computer and work fully offline.</p>
+  <div class="cta">
+    <h2>Ready to simplify your payroll?</h2>
+    <p>Write to us for a demo, a free trial or a quote. We will help you set up your first month.</p>
+    <span class="mail">key2globalexim@gmail.com</span>
+  </div>
+  <div class="foot"><span><b>StaffPay</b> · Payroll made simple</span><span>10</span></div>
+</section>
+</body></html>
