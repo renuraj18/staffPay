@@ -1,0 +1,274 @@
+<!doctype html><html lang="ta"><head><meta charset="utf-8"><title>StaffPay brochure (Tamil)</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+@page { size: A4; margin: 0; }
+:root { --v:#7c3aed; --p:#db2777; --ink:#1b1740; --mute:#5d5a7a; --soft:#f3efff; --g:linear-gradient(135deg,#6366f1,#a855f7 55%,#ec4899); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: Inter, 'Tamil Sangam MN', 'Noto Sans Tamil', -apple-system, 'Segoe UI', sans-serif; color: var(--ink); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.page { width: 210mm; height: 297mm; position: relative; overflow: hidden; page-break-after: always; padding: 16mm 15mm 14mm; background: #fff; display: flex; flex-direction: column; }
+.page:last-child { page-break-after: auto; }
+.page::before { content:''; position:absolute; right:-40mm; top:-40mm; width:110mm; height:110mm; border-radius:50%; background: radial-gradient(circle, rgb(168 85 247 / .12), transparent 70%); }
+.eyebrow { font-size: 9pt; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--v); }
+h1 { font-size: 27pt; line-height: 1.12; font-weight: 800; letter-spacing: -.02em; margin: 3mm 0 3mm; }
+h2 { font-size: 19pt; line-height: 1.15; font-weight: 800; letter-spacing: -.01em; margin: 2mm 0 3mm; }
+h3 { font-size: 11.5pt; font-weight: 700; margin-bottom: 1mm; }
+p.lead { font-size: 11pt; line-height: 1.55; color: var(--mute); max-width: 150mm; }
+.shot { border-radius: 4mm; overflow: hidden; box-shadow: 0 6px 22px rgb(60 30 120 / .22), 0 0 0 1px rgb(60 30 120 / .10); background: #fff; }
+.shot img { display: block; width: 100%; }
+.cap { font-size: 8.5pt; color: var(--mute); margin-top: 2mm; }
+ul.tick { list-style: none; display: grid; gap: 2.2mm; margin-top: 3mm; }
+ul.tick li { font-size: 10pt; line-height: 1.42; padding-left: 6.5mm; position: relative; color: #2b2850; }
+ul.tick li::before { content:'✓'; position:absolute; left:0; top:0; width:4.4mm; height:4.4mm; border-radius:50%; background: var(--g); color:#fff; font-size:7pt; font-weight:800; display:grid; place-items:center; line-height:4.4mm; text-align:center; }
+ul.tick b { color: var(--ink); }
+.foot { margin-top: auto; padding-top: 5mm; display: flex; justify-content: space-between; font-size: 8pt; color: var(--mute); }
+.foot b { color: var(--v); }
+.brand { display:flex; align-items:center; gap:3mm; }
+.logo { width: 11mm; height: 11mm; border-radius: 3.2mm; background: var(--g); color:#fff; font-weight:800; font-size: 16pt; display:grid; place-items:center; box-shadow: 0 4px 12px rgb(168 85 247 / .45); }
+.brand span { font-size: 15pt; font-weight: 800; }
+.cols { display:grid; grid-template-columns: 1fr 1fr; gap: 7mm; }
+.card { border: 1px solid #e6e0fa; border-radius: 4mm; padding: 4.5mm; background: #fff; }
+.card p { font-size: 9.2pt; line-height: 1.45; color: var(--mute); }
+.grid3 { display:grid; grid-template-columns: repeat(3,1fr); gap: 4mm; }
+.ico { width: 9mm; height: 9mm; border-radius: 2.8mm; background: var(--soft); display:grid; place-items:center; font-size: 13pt; margin-bottom: 2.5mm; }
+.steps { display:grid; grid-template-columns: repeat(4,1fr); gap: 3mm; margin: 6mm 0; }
+.step { background: var(--soft); border-radius: 4mm; padding: 4mm; }
+.step .n { width: 7mm; height:7mm; border-radius:50%; background: var(--g); color:#fff; font-weight:800; font-size:10pt; display:grid; place-items:center; margin-bottom:2mm; }
+.step p { font-size: 8.8pt; color: var(--mute); line-height: 1.4; }
+.tag { display:inline-block; padding: 1mm 3mm; border-radius: 99px; background: var(--soft); color: var(--v); font-size: 8.5pt; font-weight: 600; margin: 0 1.5mm 1.5mm 0; }
+/* cover */
+.cover { background: linear-gradient(160deg,#1c1a4a 0%,#2d1f7a 55%,#5b21b6 100%); color:#fff; padding: 18mm 16mm 14mm; }
+.cover::before { background: radial-gradient(circle, rgb(236 72 153 / .35), transparent 70%); right:-30mm; top:90mm; width:150mm; height:150mm; }
+.cover h1 { font-size: 36pt; color:#fff; margin-top: 14mm; max-width: 165mm; }
+.cover h1 em { font-style: normal; background: linear-gradient(90deg,#c4b5fd,#f9a8d4); -webkit-background-clip:text; color: transparent; }
+.cover p.lead { color:#d9d3f7; font-size: 12pt; }
+.cover .eyebrow { color:#c4b5fd; }
+.cover .shot { margin-top: 12mm; width: 178mm; box-shadow: 0 18px 50px rgb(0 0 0 / .45); }
+.cover .foot { color:#cfc8f5; }
+.cover .foot b { color:#fff; }
+.pills { display:flex; gap:2.5mm; margin-top:6mm; flex-wrap:wrap; }
+.pills span { padding: 1.6mm 3.6mm; border-radius:99px; background: rgb(255 255 255 / .12); border: 1px solid rgb(255 255 255 / .22); font-size: 9pt; font-weight:600; }
+.cta { background: var(--g); color:#fff; border-radius: 6mm; padding: 9mm; margin-top: 7mm; }
+.cta h2 { color:#fff; margin-top:0; }
+.cta p { color:#f3e8ff; font-size: 10.5pt; line-height:1.5; }
+.cta .mail { display:inline-block; margin-top: 4mm; background:#fff; color: var(--v); font-weight: 800; padding: 3mm 6mm; border-radius: 99px; font-size: 12pt; }
+table.plan { width:100%; border-collapse: collapse; font-size: 9.5pt; margin-top: 3mm; }
+.plan td, .plan th { padding: 2.6mm 3mm; border-bottom: 1px solid #ece7fb; text-align:left; }
+.plan th { color: var(--mute); font-size: 8.5pt; text-transform: uppercase; letter-spacing:.08em; }
+.eyebrow,.plan th{letter-spacing:0;text-transform:none;font-size:10pt}
+.cover h1{font-size:33pt}
+</style></head><body>
+
+<!-- 1 COVER -->
+<section class="page cover">
+  <div class="brand"><div class="logo">₹</div><span>StaffPay</span></div>
+  <h1>வருகைப் பதிவிலிருந்து சம்பள slip வரை — <em>சில நிமிடங்களில்.</em></h1>
+  <p class="lead">Biometric report-ஐ upload செய்யுங்கள். தாமத வருகை, முன்கூட்டியே வெளியேறுதல், ஓவர்டைம், அட்வான்ஸ், விடுமுறை அனைத்தையும் சேர்த்து ஒவ்வொரு ஊழியரின் சம்பளத்தையும் StaffPay கணக்கிடுகிறது; slip, வங்கி கோப்பு, அறிக்கைகளையும் தருகிறது. உங்கள் சொந்த கணினியிலேயே இயங்குகிறது.</p>
+  <div class="pills"><span>Excel &amp; PDF அறிக்கைகள்</span><span>பல நிறுவனங்கள்</span><span>Offline-இலும் இயங்கும்</span><span>Salary slip &amp; வங்கி கோப்புகள்</span></div>
+  <div class="shot"><img src="img/02-salary.jpg"></div>
+  <div class="foot"><span><b>StaffPay</b> · எளிமையான சம்பள கணக்கீடு</span><span>key2globalexim@gmail.com</span></div>
+</section>
+
+<!-- 2 OVERVIEW -->
+<section class="page">
+  <div class="eyebrow">எப்படி வேலை செய்கிறது</div>
+  <h2>ஒவ்வொரு மாதமும் நான்கு படிகள்</h2>
+  <p class="lead">கைக்கணக்கு இல்லை, spreadsheet formula-வும் இல்லை. ஒருமுறை upload செய்து, சரிபார்த்தால் போதும்.</p>
+  <div class="steps">
+    <div class="step"><div class="n">1</div><h3>Upload</h3><p>உங்கள் biometric கருவியின் Daily Details Report-ஐ (Excel அல்லது PDF) சேர்க்கவும்.</p></div>
+    <div class="step"><div class="n">2</div><h3>கணக்கிடு</h3><p>தாமத வருகை, முன்கூட்டியே வெளியேறுதல், விடுப்பு, அரை நாள், ஓவர்டைம், அட்வான்ஸ் ஆகியவை உங்கள் விதிகளின்படி தானாகப் பயன்படுத்தப்படும்.</p></div>
+    <div class="step"><div class="n">3</div><h3>சரிபார்</h3><p>எந்த நாளையும் கிளிக் செய்து திருத்தலாம். போனஸ் அல்லது பிடித்தம் சேர்க்கலாம். எதையும் Undo செய்யலாம்.</p></div>
+    <div class="step"><div class="n">4</div><h3>செலுத்து &amp; பகிர்</h3><p>Slip-கள், ஒவ்வொரு நிறுவனத்துக்கும் வங்கி transfer sheet, முழு சம்பள Excel ஆகியவற்றை பதிவிறக்கலாம்.</p></div>
+  </div>
+  <h2 style="margin-top:2mm">நிறுவனங்கள் StaffPay-ஐ ஏன் தேர்வு செய்கின்றன</h2>
+  <div class="grid3" style="margin-top:3mm">
+    <div class="card"><div class="ico">⚡</div><h3>நாட்கணக்கான வேலை மிச்சம்</h3><p>நூற்றுக்கணக்கான punch-கள் சில நொடிகளில் முடிந்த சம்பள sheet ஆகிவிடும்; கைக்கணக்கு பிழைகள் இல்லை.</p></div>
+    <div class="card"><div class="ico">🏢</div><h3>பல நிறுவனங்கள், ஒரே இடத்தில்</h3><p>ஒவ்வொரு நிறுவனத்துக்கும் தனி வங்கி கணக்கு, ஊழியர்கள், விருப்பப்படி தனி சம்பள விதிகள்.</p></div>
+    <div class="card"><div class="ico">🔒</div><h3>உங்கள் தரவு உங்களுடையதே</h3><p>எல்லாம் உங்கள் கணினியிலேயே இருக்கும். Cloud கணக்கும் இணையமும் இல்லாமல் சம்பளம் போடலாம்.</p></div>
+    <div class="card"><div class="ico">⚖️</div><h3>நியாயமான, தெளிவான கணக்கு</h3><p>Slip-இல் உள்ள ஒவ்வொரு ரூபாயும் விளக்கப்படும்: விகிதம், பிடித்தம், அபராதம், ஓவர்டைம், அட்வான்ஸ்.</p></div>
+    <div class="card"><div class="ico">🛠️</div><h3>நெகிழ்வான விதிகள்</h3><p>சனிக்கிழமை விடுமுறை, ஞாயிறு குறைந்த நேர வேலை, மணிக்கணக்கு அல்லது நிலையான தாமத அபராதம், ஓவர்டைம் block, விடுமுறைகள்.</p></div>
+    <div class="card"><div class="ico">👥</div><h3>குழுவுக்குப் பாதுகாப்பானது</h3><p>Role உடன் sign-in: admin அனைத்தையும் கட்டுப்படுத்துவார்; payroll பயனர் தேவையானதை மட்டும் பார்ப்பார்.</p></div>
+  </div>
+  <div class="card" style="margin-top:8mm; background: var(--soft); border:none; padding:6mm">
+    <h3 style="font-size:13pt">இந்திய சம்பள கணக்கீட்டுக்காக உருவாக்கப்பட்டது</h3>
+    <p style="margin-top:1.5mm">₹ தொகைகள் இந்திய எண் முறையில், நாள் சம்பளம் 30.5 நாள் அடிப்படையில் (மாற்றலாம்), ஞாயிறு குறைந்த நேர வேலை, வாரந்தோறும் சனிக்கிழமை விடுமுறை, வங்கி IFSC சரிபார்ப்பு, IFT அல்லது NEFT-ஐ தானாகத் தேர்வு செய்யும் வங்கி கோப்புகள்.</p>
+    <div style="margin-top:3mm"><span class="tag">கடைகள்</span><span class="tag">தொழிற்சாலைகள்</span><span class="tag">அலுவலகங்கள்</span><span class="tag">பள்ளிகள்</span><span class="tag">கிளினிக்குகள்</span><span class="tag">ஜவுளி</span><span class="tag">ஏஜென்சிகள்</span></div>
+  </div>
+  <div class="foot"><span><b>StaffPay</b> · எளிமையான சம்பள கணக்கீடு</span><span>2</span></div>
+</section>
+
+<!-- 3 SALARY -->
+<section class="page">
+  <div class="eyebrow">சம்பளம்</div>
+  <h2>ஒவ்வொரு ரூபாயும், ஒவ்வொரு நாளும் தெளிவாக</h2>
+  <p class="lead">ஒரே திரையில் முழு மாதமும்: மேலே மொத்த விவரம், கீழே ஒவ்வொரு ஊழியரும், ஒரு கிளிக்கில் நாள்வாரி calendar.</p>
+  <div class="shot" style="margin-top:6mm"><img src="img/03-salary-detail.jpg"></div>
+  <p class="cap">எந்த ஊழியரையும் திறந்தால் அவரின் மாதம் வண்ண நாட்கள் கொண்ட calendar-ஆகத் தெரியும்.</p>
+  <div class="grid3" style="margin-top:6mm">
+    <div class="card"><div class="ico">🔎</div><h3>தேடு &amp; வடிகட்டு</h3><p>பெயர் அல்லது ID மூலம் தேடலாம்; நிறுவனம் வாரியாக வடிகட்டலாம்; எந்த column-ஆலும் வரிசைப்படுத்தலாம்.</p></div>
+    <div class="card"><div class="ico">✅</div><h3>பணம் செலுத்தியதைக் கண்காணி</h3><p>ஊழியர்களுக்கு சம்பளம் கொடுத்ததாகக் குறியிடலாம்; இன்னும் யாருக்கு பாக்கி என்று ஒரே பார்வையில் தெரியும்.</p></div>
+    <div class="card"><div class="ico">➕</div><h3>சரிகட்டல்கள்</h3><p>யாருக்கும் போனஸ் அல்லது பிடித்தம் சேர்க்கலாம். அது slip-இலும் Excel-இலும் தெரியும்.</p></div>
+  </div>
+  <ul class="tick" style="grid-template-columns:1fr 1fr; gap:2.2mm 7mm; margin-top:6mm">
+    <li><b>சுருக்க tile-கள்</b> சம்பளம், பிடித்தம், அபராதம், அட்வான்ஸ், ஓவர்டைம் ஆகியவற்றுக்கு</li>
+    <li><b>வண்ண நாட்கள்</b>: வருகை, தாமதம், அரை நாள், விடுப்பு, விடுமுறை</li>
+    <li><b>நாளை கிளிக் செய்து திருத்தலாம்</b>, குறிப்புடன் பதிவில் இருக்கும்</li>
+    <li><b>மாதத்தை lock செய்யுங்கள்</b> சம்பளம் கொடுத்த பிறகு தவறுதலாக மாறாமல் இருக்க</li>
+  </ul>
+  <div class="foot"><span><b>StaffPay</b> · எளிமையான சம்பள கணக்கீடு</span><span>3</span></div>
+</section>
+
+<!-- 4 RULES -->
+<section class="page">
+  <div class="eyebrow">சம்பள விதிகள்</div>
+  <h2>உங்கள் கொள்கை, உள்ளேயே</h2>
+  <p class="lead">விதிகளை ஒருமுறை அமைக்கவும். எப்போது மாற்றினாலும் மாதம் உடனே மீண்டும் கணக்கிடப்படும். நிறுவனம் இயல்பு விதிகளையோ தனி விதிகளையோ பின்பற்றலாம்.</p>
+  <div class="shot" style="margin-top:6mm"><img src="img/04-rules.jpg"></div>
+  <div class="cols" style="margin-top:6mm">
+    <ul class="tick" style="margin-top:0">
+      <li><b>தாமத வருகை</b>: ஒரு நாளுக்கு நிலையான அபராதம், அல்லது shift தொடக்கத்திலிருந்து மணிக்கணக்கில்</li>
+      <li><b>முன்கூட்டியே வெளியேறுதல்</b> அதே முறையில், grace நிமிடங்களுடன் கணக்கிடப்படும்</li>
+      <li><b>அரை நாள் மற்றும் விடுப்பு</b> நாள் சம்பள விகிதத்தில் பிடிக்கப்படும்</li>
+      <li><b>Punch விடுபடுதல்</b> விடுப்பாகக் கணக்கிடலாம்</li>
+    </ul>
+    <ul class="tick" style="margin-top:0">
+      <li><b>ஓவர்டைம் ஊக்கத்தொகை</b> 30 நிமிட block-களில், மணிக்கணக்கு அல்லது நிலையான விகிதத்தில்</li>
+      <li><b>விடுமுறை calendar</b>: எந்த சனி, ஞாயிறு விடுமுறை என்று தேர்வு செய்யலாம்</li>
+      <li><b>பொது மற்றும் உள்ளூர் விடுமுறைகள்</b>, அனைவருக்கும் அல்லது தேர்ந்த நிறுவனங்களுக்கு</li>
+      <li><b>கூடுதல் சம்பளம்</b> விடுமுறை நாளில் வேலை செய்தால்</li>
+    </ul>
+  </div>
+  <div class="foot"><span><b>StaffPay</b> · எளிமையான சம்பள கணக்கீடு</span><span>4</span></div>
+</section>
+
+<!-- 5 STAFF -->
+<section class="page">
+  <div class="eyebrow">ஊழியர்கள்</div>
+  <h2>அனைவரும் ஒரே பட்டியலில்</h2>
+  <p class="lead">ஊழியர்களை கையால் சேர்க்கலாம் அல்லது attendance sheet-இலிருந்து தானாக வரலாம். யாருக்கு சம்பளம், வங்கி விவரம் அல்லது நிறுவனம் இன்னும் தேவை என்பதை status card-கள் காட்டும்.</p>
+  <div class="shot" style="margin-top:6mm"><img src="img/05-staff.jpg"></div>
+  <div style="display:grid; grid-template-columns: 70mm 1fr; gap:8mm; margin-top:7mm; align-items:start">
+    <div class="shot" style="aspect-ratio: 36 / 62; overflow:hidden"><img src="img/06-staff-panel.jpg" style="width:285%; margin-left:-185%"></div>
+    <div>
+      <h3>ஊழியர் panel</h3>
+      <p class="lead" style="font-size:10pt">யாரையும் கிளிக் செய்தால் அவரின் panel திறக்கும். மாற்றங்கள் தானாகச் சேமிக்கப்படும்; அம்புக்குறி விசைகளால் பட்டியலில் நகரலாம்.</p>
+      <ul class="tick">
+        <li><b>ஊழியரைச் சேர்</b> ஒரே button-இல், அல்லது <b>Excel-இலிருந்து import செய்யலாம்</b></li>
+        <li><b>ஊழியர் புகைப்படம்</b> மற்றும் <b>சேர்ந்த தேதி</b></li>
+        <li><b>சம்பளம், shift, நிறுவனம்</b> ஒவ்வொருவருக்கும், நாள் சம்பள விகிதத்துடன்</li>
+        <li><b>வங்கி விவரங்கள்</b> transfer sheet-க்காக</li>
+        <li><b>மாதவாரி வரலாறு</b> மற்றும் அட்வான்ஸ்கள் profile-இல்</li>
+        <li><b>வேலையை விட்டவர்களைக் குறியிடலாம்</b>; அவர்களின் வரலாறு அப்படியே இருக்கும்</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span><b>StaffPay</b> · எளிமையான சம்பள கணக்கீடு</span><span>5</span></div>
+</section>
+
+<!-- 6 COMPANIES + SHIFTS -->
+<section class="page">
+  <div class="eyebrow">நிறுவனங்கள் &amp; shift-கள்</div>
+  <h2>பல நிறுவனங்கள், வெவ்வேறு நேரங்கள்</h2>
+  <p class="lead">ஒவ்வொரு நிறுவனமும் தன் வங்கி கணக்கிலிருந்து சம்பளம் வழங்கும். Shift-கள் வருகை, வெளியேறும் நேரம், தாமதத்துக்கான grace காலத்தை அமைக்கும்.</p>
+  <div class="shot" style="margin-top:6mm"><img src="img/07-companies.jpg"></div>
+  <p class="cap">ஒவ்வொரு நிறுவனமும் அதன் ஊழியர்கள், நிகர சம்பளம், விடுபட்ட வங்கி விவரங்களைக் காட்டும்; ஒரே கிளிக்கில் வங்கி transfer Excel.</p>
+  <div class="shot" style="margin-top:5mm"><img src="img/08-shifts.jpg"></div>
+  <p class="cap">ஊழியர்களை General, Early போன்ற shift-களாகப் பிரிக்கலாம். தாமதமும் முன்கூட்டிய வெளியேறுதலும் ஒவ்வொரு shift-ஐப் பொறுத்துக் கணக்கிடப்படும்.</p>
+  <div class="foot"><span><b>StaffPay</b> · எளிமையான சம்பள கணக்கீடு</span><span>6</span></div>
+</section>
+
+<!-- 7 ADVANCES + REPORTS -->
+<section class="page">
+  <div class="eyebrow">அட்வான்ஸ் &amp; அறிக்கைகள்</div>
+  <h2>அட்வான்ஸைத் திரும்பப் பெறுங்கள், செலவைப் புரிந்துகொள்ளுங்கள்</h2>
+  <div class="shot" style="margin-top:3mm"><img src="img/09-advances.jpg"></div>
+  <p class="cap">அட்வான்ஸ் கொடுத்து, மாதத் தவணையை அமைத்தால் முழுவதும் திரும்ப வரும் வரை StaffPay பிடித்துக்கொள்ளும். எந்த மாதத்தையும் தவிர்க்கலாம் அல்லது மாற்றலாம்.</p>
+  <div class="shot" style="margin-top:5mm"><img src="img/10-reports.jpg"></div>
+  <p class="cap">மாதவாரி, நிறுவனவாரி சம்பள செலவு; அதிகம் விடுப்பு எடுப்பவர், தாமதமாக வருபவர், ஓவர்டைம் செய்பவர் யார் என்பதும் தெரியும்.</p>
+  <div class="foot"><span><b>StaffPay</b> · எளிமையான சம்பள கணக்கீடு</span><span>7</span></div>
+</section>
+
+<!-- 8 SLIPS + EXPORTS -->
+<section class="page">
+  <div class="eyebrow">Slip &amp; ஏற்றுமதிகள்</div>
+  <h2>கொடுக்கத் தயார், செலுத்தத் தயார்</h2>
+  <div class="cols" style="margin-top:4mm; align-items:start; grid-template-columns: 98mm 1fr">
+    <div class="shot"><img src="img/13-slip.jpg"></div>
+    <div>
+      <p class="lead" style="font-size:10.5pt">ஒவ்வொரு ஊழியருக்கும் ஒரு பக்க A4 சம்பள மற்றும் வருகை அறிக்கை: வருகை tile-கள், தெளிவான சம்பள விவரம், அட்வான்ஸ், முழு மாத calendar.</p>
+      <ul class="tick">
+        <li><b>Slip PDF</b> ஒருவருக்கு மட்டும், அல்லது எல்லா slip-களும் ஒரே PDF-இல் print செய்ய</li>
+        <li><b>Slip-களின் ZIP</b>, ஒவ்வொரு ஊழியருக்கும் தனி file; பெயர், மாதம் வாரியாக</li>
+        <li><b>Folder-இல் சேமி</b>: ஆண்டு, மாதம் வாரியாகத் தானாகச் சேமிக்கப்படும்</li>
+        <li><b>சம்பள Excel</b> சுருக்கம், தினசரி வருகை, அட்வான்ஸ், கணக்கீட்டு குறிப்புகளுடன்</li>
+        <li><b>வங்கி transfer sheet</b> ஒவ்வொரு நிறுவனத்துக்கும், வங்கியின் bulk upload-க்குத் தயார் (IFT அல்லது NEFT தானாகத் தேர்வாகும்)</li>
+        <li><b>செலுத்தியதாகக் குறியிடு</b> இன்னும் யாருக்கு பாக்கி என்று கண்காணிக்கவும்</li>
+      </ul>
+    </div>
+  </div>
+  <div class="grid3" style="margin-top:8mm">
+    <div class="card"><div class="ico">📊</div><h3>சம்பள Excel</h3><p>சுருக்கம், தினசரி வருகை, அட்வான்ஸ், குறிப்புகள் அனைத்தும் ஒரே workbook-இல்.</p></div>
+    <div class="card"><div class="ico">🏦</div><h3>வங்கி கோப்பு</h3><p>ஒவ்வொரு நிறுவனத்துக்கும் நிகர சம்பளத்துடன் ஒரு transfer sheet, வங்கியில் upload செய்யத் தயார்.</p></div>
+    <div class="card"><div class="ico">🖨️</div><h3>Print அல்லது பகிர்</h3><p>எல்லா slip-களையும் ஒன்றாக print செய்யலாம் அல்லது ஒவ்வொருவருக்கும் தனி PDF அனுப்பலாம்.</p></div>
+  </div>
+  <div class="card" style="margin-top:6mm; background: var(--soft); border:none">
+    <h3>திருத்தங்கள் ஒருபோதும் தொலையாது</h3>
+    <p>ஒரு நாளை கையால் திருத்தினீர்களா? போனஸ் அல்லது பிடித்தம் சேர்த்தீர்களா? அது slip, Excel, activity log ஆகியவற்றில் யார், எப்போது செய்தார் என்பதுடன் தெரியும்.</p>
+  </div>
+  <div class="foot"><span><b>StaffPay</b> · எளிமையான சம்பள கணக்கீடு</span><span>8</span></div>
+</section>
+
+<!-- 9 SECURITY -->
+<section class="page">
+  <div class="eyebrow">பாதுகாப்பு &amp; கட்டுப்பாடு</div>
+  <h2>சம்பளத்தை நம்பி ஒப்படைக்க உருவாக்கப்பட்டது</h2>
+  <p class="lead">சம்பள விவரம் முக்கியமானது. StaffPay அதை உங்கள் கணினியிலேயே வைத்து, நிறுவனம் எதிர்பார்க்கும் பாதுகாப்புகளையும் தருகிறது.</p>
+  <div class="shot" style="margin-top:6mm; position:relative"><img src="img/11-settings.jpg"><div style="position:absolute; left:60.4%; top:21%; width:29.2%; height:5.4%; background:#fff; border:1px solid #d9d4ee; border-radius:1.2mm; font:5.6pt ui-monospace,Menlo,monospace; display:flex; align-items:center; padding-left:1.6mm; color:#1b1740">~/Documents/StaffPay/Backups</div></div>
+  <p class="cap">Settings: backup, folder, update, பயனர்கள் மற்றும் அணுகல், activity log.</p>
+  <div style="display:grid; grid-template-columns: 62mm 1fr; gap:8mm; margin-top:6mm; align-items:start">
+    <div class="shot"><img src="img/01-login.jpg" style="height:62mm; object-fit:cover; object-position:center"></div>
+    <ul class="tick" style="margin-top:0">
+      <li><b>Sign-in மற்றும் role-கள்</b>: admin, payroll பயனர்கள்; விருப்ப அனுமதிகளுடன்</li>
+      <li><b>வங்கி விவரங்கள் மறைக்கப்படும்</b> பார்க்கக் கூடாத பயனர்களிடமிருந்து</li>
+      <li><b>Activity log</b> ஒவ்வொரு மாற்றத்தின் பதிவு; மாற்றி விடாமல் பாதுகாக்கப்பட்டது</li>
+      <li><b>தினசரி தானியங்கி backup</b> மற்றும் ஒவ்வொரு update-க்கு முன்பும் backup</li>
+      <li><b>Health check</b> data file-இல் பிரச்சனை இருந்தால் முன்கூட்டியே எச்சரிக்கும்</li>
+      <li><b>Undo</b> தவறுகளுக்கு, மற்றும் <b>lock செய்த மாதங்கள்</b> இறுதியாகவே இருக்கும்</li>
+    </ul>
+  </div>
+  <div class="foot"><span><b>StaffPay</b> · எளிமையான சம்பள கணக்கீடு</span><span>9</span></div>
+</section>
+
+<!-- 10 GET STARTED -->
+<section class="page">
+  <div class="eyebrow">தொடங்குங்கள்</div>
+  <h2>ஒரு மதியத்திலேயே தயார்</h2>
+  <div class="grid3" style="margin-top:4mm">
+    <div class="card"><div class="ico">💻</div><h3>நிறுவு</h3><p>எளிய Windows installer. Admin உரிமை தேவையில்லை. Portable பதிப்பும் உண்டு.</p></div>
+    <div class="card"><div class="ico">🎁</div><h3>இலவச trial</h3><p>முடிவு செய்வதற்கு முன் 14 நாட்கள் எல்லா வசதிகளையும் முயற்சி செய்யலாம்.</p></div>
+    <div class="card"><div class="ico">🔄</div><h3>எப்போதும் புதிதாக</h3><p>புதிய பதிப்புகள் தானியங்கி backup-க்குப் பிறகு பாதுகாப்பாகத் தாமே நிறுவிக்கொள்ளும்.</p></div>
+  </div>
+  <h2 style="margin-top:8mm">உங்களுக்குத் தேவையானவை</h2>
+  <ul class="tick" style="grid-template-columns:1fr 1fr; gap:2.2mm 7mm">
+    <li>Windows 10 அல்லது 11 கணினி</li>
+    <li>உங்கள் biometric கருவியின் <b>Daily Details Report</b> (Excel அல்லது PDF)</li>
+    <li>ஏதேனும் நவீன web browser: StaffPay அதில் திறக்கும்</li>
+    <li>சம்பளம் போட இணையம் தேவையில்லை</li>
+  </ul>
+  <h2 style="margin-top:8mm">திட்டங்கள் &amp; விலை</h2>
+  <table class="plan">
+    <tr><th>திட்டம்</th><th>ஊழியர்கள்</th><th>நிறுவனங்கள்</th><th>விலை</th></tr>
+    <tr><td><b>இலவச trial</b> · 14 நாட்கள்</td><td>வரம்பில்லை</td><td>வரம்பில்லை</td><td><b style="color:var(--v)">இலவசம்</b> · எல்லா வசதிகளும்</td></tr>
+    <tr><td><b>Starter</b></td><td>20 வரை</td><td>1 நிறுவனம்</td><td><b>₹2,999</b> / ஆண்டு</td></tr>
+    <tr><td><b>Business</b></td><td>50 வரை</td><td>3 நிறுவனங்கள் வரை</td><td><b>₹3,999</b> / ஆண்டு</td></tr>
+    <tr><td><b>Enterprise</b></td><td>50-க்கு மேல்</td><td>வரம்பில்லா நிறுவனங்கள்</td><td><b>₹4,999</b> / ஆண்டு</td></tr>
+    <tr><td><b>தனிப்பயனாக்கம்</b></td><td>—</td><td>கோரிக்கையின்படி</td><td>கூடுதல் கட்டணம்</td></tr>
+  </table>
+  <p class="cap">விலைகள் ஆண்டுக்கானவை. ஒவ்வொரு திட்டத்திலும் எல்லா வசதிகளும் உண்டு. தனிப்பயனாக்கத்துக்குக் கூடுதல் கட்டணம். Licence ஒரு கணினிக்கு வழங்கப்படும்; முழுவதும் offline-இல் வேலை செய்யும்.</p>
+  <div class="cta">
+    <h2>சம்பள கணக்கை எளிமையாக்கத் தயாரா?</h2>
+    <p>Demo, இலவச trial அல்லது விலைப்புள்ளிக்கு எங்களுக்கு எழுதுங்கள். உங்கள் முதல் மாதத்தை அமைக்க உதவுவோம்.</p>
+    <span class="mail">key2globalexim@gmail.com</span>
+  </div>
+  <div class="foot"><span><b>StaffPay</b> · எளிமையான சம்பள கணக்கீடு</span><span>10</span></div>
+</section>
+</body></html>
