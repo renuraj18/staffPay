@@ -1,5 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert');
+const { rmDir } = require('./_rm');
 const { DEFAULT_RULES, DEFAULT_SHIFT, SETTINGS_VERSION, normalizeSettings, classifyDay, calculatePayroll, weeklyOff, cleanHolidays } = require('../lib/payroll');
 const { createStore } = require('../lib/store');
 const fs = require('fs');
@@ -180,5 +181,5 @@ test('holidays are saved with the settings and every change is logged', () => {
     assert.ok(log.some(m => /Added holiday Gandhi Jayanti \(2026-10-02\)/.test(m)));
     assert.ok(log.some(m => /Removed holiday Gandhi Jayanti/.test(m)));
     assert.ok(log.some(m => /Changed holiday Fair day \(2026-10-20\): name/.test(m)));
-  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  } finally { rmDir(dir); }
 });

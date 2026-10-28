@@ -1,5 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert');
+const { rmDir } = require('./_rm');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -25,14 +26,14 @@ test('backup zips config and data files, newest listed first', () => {
     fs.utimesSync(first, new Date(2026, 9, 21), new Date(2026, 9, 21));
     assert.deepStrictEqual(listBackups(backupDir).map(b => b.name), [path.basename(second), path.basename(first)]);
     assert.deepStrictEqual(listBackups(path.join(root, 'missing')), []);
-  } finally { fs.rmSync(root, { recursive: true, force: true }); }
+  } finally { rmDir(root); }
 });
 
 test('backup with nothing to save fails', () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'sp-backup-'));
   try {
     assert.throws(() => createBackup({ configFile: path.join(root, 'c.json'), dataDir: root, backupDir: root }), /Nothing to back up/);
-  } finally { fs.rmSync(root, { recursive: true, force: true }); }
+  } finally { rmDir(root); }
 });
 
 test('version comparison', () => {

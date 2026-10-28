@@ -1,5 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert');
+const { rmDir } = require('./_rm');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -9,7 +10,7 @@ const { checkHealth } = require('../lib/health');
 const L = require('../lib/license');
 
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'sp-trust-'));
-const rm = d => fs.rmSync(d, { recursive: true, force: true });
+const rm = rmDir;
 const log = (store, n) => { for (let i = 1; i <= n; i++) store.logAudit({ action: 'test', summary: `entry ${i}`, detail: { i } }); };
 const raw = (dir, fn) => { const d = new DatabaseSync(path.join(dir, 'staffpay.db')); try { return fn(d); } finally { d.close(); } };
 

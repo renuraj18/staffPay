@@ -1,5 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert');
+const { rmDir } = require('./_rm');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -8,7 +9,7 @@ const { checkHealth } = require('../lib/health');
 const { createBackup, runDailyBackup, pruneDailyBackups, listBackups } = require('../lib/backup');
 
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'sp-health-'));
-const rm = d => fs.rmSync(d, { recursive: true, force: true });
+const rm = rmDir;
 const parsed = () => ({ period: { from: '2026-09-01', to: '2026-09-30' }, employees: [{ id: '1', name: 'ASHA', days: [] }] });
 const settings = () => ({
   version: 5, rules: {},
