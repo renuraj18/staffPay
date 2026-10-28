@@ -1864,13 +1864,13 @@ function applyMe(user, enabled) {
 
 // Everything the page shows, fetched after sign-in (and at start).
 async function loadApp() {
+  if (me?.must_change) return changePasswordDialog(true); // the server refuses data until the password is changed; loadApp runs again after
   applyState(await api('/api/state'));
   renderAll();
   if (can('admin')) {
     renderFolders(await api('/api/folders'));
     if (usersOn) loadUsers();
   }
-  if (me?.must_change) changePasswordDialog(true);
 }
 
 function showLogin() {
@@ -1914,6 +1914,7 @@ function changePasswordDialog(forced = false) {
       me = { ...me, ...res.user };
       closeModal();
       toast('Password changed');
+      if (forced) await loadApp(); // now the data (and the trial banner) can load
     } catch (err) { $('pw-error').textContent = err.message; }
   });
 }
@@ -2078,7 +2079,7 @@ function licenseSummary(l) {
     return { cls: l.grace ? 'warn' : 'ok', text: `Licensed to ${l.customer || 'this company'}${to}${l.grace ? ' — expired, renew now' : ''}` };
   }
   if (l.mode === 'trial') {
-    return { cls: l.days_left <= 3 ? 'warn' : 'info', text: `Free trial — ${plural(l.days_left, 'day')} left, all features included` };
+    return { cls: l.days_left <= 3 ? 'warn' : 'info', text: `Free trial: ${plural(l.days_left, 'day')} left${l.days_left <= 3 ? ' — activate a license key soon to keep adding data' : ', all features included'}.` };
   }
   return { cls: 'bad', text: `${LOCK_REASON[l.reason] || 'StaffPay is locked.'}${l.message ? ` ${l.message}` : ''} StaffPay is read-only until ${l.reason === 'license_revoked' || l.reason === 'license_suspended' ? 'your supplier restores it or sends a new key' : 'a license key is entered'}.` };
 }
