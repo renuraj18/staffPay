@@ -1,5 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert');
+const { rmDir } = require('./_rm');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -112,7 +113,7 @@ test('user store: usernames are unique, the last active admin can never be remov
     assert.throws(() => store.updateUser('u_priya', { username: 'boss' }), /already taken/);
     store.deleteUser('u_priya');
     assert.strictEqual(store.countUsers(), 1);
-  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  } finally { rmDir(dir); }
 });
 
 test('the activity log names the signed-in user', () => {
@@ -126,7 +127,7 @@ test('the activity log names the signed-in user', () => {
     store.logAudit({ action: 'y', summary: 'by boss' });
     store.logAudit({ action: 'z', summary: 'explicit', by: 'this computer' });
     assert.deepStrictEqual(store.listAudit().map(e => e.actor).reverse(), ['priya', 'priya', 'boss', 'this computer']);
-  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  } finally { rmDir(dir); }
 });
 
 test('sessions belong to a user, expire when idle, and failures are counted per name', () => {

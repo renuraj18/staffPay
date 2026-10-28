@@ -1,5 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert');
+const { rmDir } = require('./_rm');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -8,7 +9,7 @@ const { createStore, checkDbFile, canon } = require('../lib/store');
 const { createBackup, restoreBackup, dataFiles, listBackups } = require('../lib/backup');
 
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'sp-db-'));
-const rm = d => fs.rmSync(d, { recursive: true, force: true });
+const rm = rmDir;
 const parsed = (from = '2026-09-01') => ({
   period: { from, to: from.slice(0, 8) + '30' },
   employees: [{ id: '1', name: 'ASHA', days: [{ date: from, status: 'P' }] }],
