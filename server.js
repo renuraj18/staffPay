@@ -336,6 +336,10 @@ function applyPatch(settings, body) {
   const shiftIds = new Set(settings.shifts.map(s => s.id));
   for (const [id, patch] of Object.entries(body.staff || {})) {
     if (patch === null) { delete settings.staff[id]; continue; }
+    if (!settings.staff[id]) {
+      if (!/^[\w-]{1,64}$/.test(id)) throw new BadRequest('Staff ID can use letters, digits, - and _ only');
+      if (!String(patch.name ?? '').trim()) throw new BadRequest('A new staff member needs a name');
+    }
     const cur = { shift_id: settings.shifts[0].id, ...settings.staff[id] };
     if (patch.name !== undefined) cur.name = String(patch.name).trim();
     if (patch.shift_id !== undefined) {
@@ -356,6 +360,17 @@ function applyPatch(settings, body) {
       if (!patch.left_on) delete cur.left_on;
       else if (!DATE.test(String(patch.left_on))) throw new BadRequest('Left on must be a date');
       else cur.left_on = String(patch.left_on);
+    }
+    // Date of joining ('' clears) and photo (a small JPEG data URL made by the page; '' removes it).
+    if (patch.joined_on !== undefined) {
+      if (!patch.joined_on) delete cur.joined_on;
+      else if (!DATE.test(String(patch.joined_on))) throw new BadRequest('Date of joining must be a date');
+      else cur.joined_on = String(patch.joined_on);
+    }
+    if (patch.photo !== undefined) {
+      if (!patch.photo) delete cur.photo;
+      else if (!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(patch.photo) || patch.photo.length > 120000) throw new BadRequest('Photo must be a small JPEG image');
+      else cur.photo = patch.photo;
     }
     // Staff bank account: bank_account_name / bank_account_number / bank_ifsc.
     for (const k of BANK_FIELDS) {
@@ -1157,7 +1172,8 @@ const DUMMY = auth.hashPin('not-a-real-password'); // checked when the username 
 const auditBy = (by, action, summary, extra = {}) => audit(action, summary, { by, ...extra });
 
 app.get('/api/auth', (req, res) => {
-  if (usersEnabled()) return res.json({ users_enabled: true, unlocked: Boolean(req.user), user: meOf(req.user) });
+  // default_admin: the starting admin/admin account hasn't been signed in to yet (the sign-in screen hints at it until then).
+  if (usersEnabled()) return res.json({ users_enabled: true, unlocked: Boolean(req.user), user: meOf(req.user), default_admin: store.listUsers().some(u => u.username === 'admin' && u.must_change && !u.last_login) });
   res.json({ users_enabled: false, pin_set: Boolean(config.pin), unlocked: !config.pin || Boolean(sessions.touch(auth.readCookie(req))), user: meOf(LOCAL_ADMIN) });
 });
 
@@ -1328,10 +1344,18 @@ if (process.argv.includes('--reset-admin')) {
 // The data file can't be opened (damaged, or not a database): StaffPay still starts, but every data request
 // answers 503 until a backup is restored (the page then shows its recovery screen).
 let dbBroken = null;
+// A brand-new install (no data, no accounts, no PIN) starts with admin / admin; the first sign-in forces a new password.
+// Existing installs keep working as before.
+function seedDefaultAdmin() {
+  if (store.countUsers() > 0 || config.pin || store.hasData()) return;
+  const user = store.createUser({ id: newId(), username: 'admin', name: 'Admin', role: 'admin', must_change: true, ...secretFields('admin') });
+  store.logAudit({ action: 'user.create', entity: 'user', id: user.id, summary: 'Created the default admin account "admin"', by: 'this computer' });
+}
 function startData() {
   try {
     migrateData();
     dbBroken = null;
+    seedDefaultAdmin();
   } catch (e) {
     dbBroken = e.message || String(e);
     console.error(`StaffPay cannot read its data file (${dbBroken}). Restore a backup from the page that opens.`);

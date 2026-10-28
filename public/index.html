@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>StaffPay</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -200,6 +201,9 @@
           </div>
           <div class="head-actions">
             <span class="saved" data-saved></span>
+            <button class="btn primary admin-only" id="btn-add-staff" type="button">
+              <svg viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+              Add staff</button>
             <a class="btn admin-only" href="/api/staff.xlsx" title="Every staff record in an Excel sheet you can edit and import back">
               <svg viewBox="0 0 24 24"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
               Export to Excel</a>
@@ -465,7 +469,8 @@
           <input class="input" id="login-pass" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password">
           <p class="lock-error" id="login-error"></p>
           <button class="btn primary block" type="submit">Sign in</button>
-          <p class="hint">Forgot the admin password? Close StaffPay and start it with <code>--reset-admin</code> on this computer.</p>
+          <p class="hint hidden" id="login-first">First time? Sign in with <b>admin</b> / <b>admin</b> — you'll be asked to choose a new password.</p>
+          <p class="hint login-foot"><span id="login-version">StaffPay</span><br>Contact: <a href="mailto:key2globalexim@gmail.com">key2globalexim@gmail.com</a></p>
         </form>
       </div>
 
