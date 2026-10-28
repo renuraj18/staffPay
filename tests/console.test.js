@@ -121,7 +121,8 @@ test('connecting: the address and token are proven before anything is saved', as
     assert.strictEqual(ok.body.connected, true);
     assert.strictEqual(ok.body.connection.url, 'https://worker.test');
     const file = path.join(t.keysDir, 'console.json');
-    assert.strictEqual(fs.statSync(file).mode & 0o077, 0, 'the token file is readable by you only');
+    // Unix permission bits don't exist on Windows (access follows the user's profile folder there).
+    if (process.platform !== 'win32') assert.strictEqual(fs.statSync(file).mode & 0o077, 0, 'the token file is readable by you only');
     assert.strictEqual((await t.call('POST', '/api/disconnect', {})).body.connected, false);
     assert.ok(!fs.existsSync(file));
   } finally { t.close(); }
