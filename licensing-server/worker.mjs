@@ -12,6 +12,13 @@
 // Secrets (see README.md): CLOUD_PRIVATE_KEY = base64 PKCS#8 DER of cloud-private.pem (signs replies),
 // LICENSE_PUBLIC_KEY = base64 SPKI DER of the license public key (checks keys being registered), ADMIN_TOKEN.
 // Binding: DB = the D1 database.
+//
+//   GET    /admin                   the web console (a static page; it signs in with ADMIN_TOKEN, held in the tab only)
+//   GET    /admin/config            {can_issue}
+//   POST   /admin/issue             make + register a key in one step (only when the LICENSE_PRIVATE_KEY secret is set —
+//                                   base64 PKCS#8 DER of license-private.pem). Same id = a renewal the app picks up itself.
+
+import { ADMIN_PAGE } from './admin-page.mjs';
 
 const enc = new TextEncoder();
 const toB64url = bytes => {
@@ -53,6 +60,37 @@ export async function openLicenseKey(key, publicKeyB64, subtle = globalThis.cryp
     const payload = JSON.parse(new TextDecoder().decode(fromB64(body)));
     return payload?.t === 'license' && ID.test(String(payload.id || '')) ? payload : null;
   } catch { return null; }
+}
+
+
+// ---- Issuing (mirrors tools/issuer.js validate/issueLicense) ----
+const bad = message => Object.assign(new Error(message), { status: 400 });
+export function validateIssue(input = {}) {
+  const customer = String(input.customer ?? '').trim().slice(0, 120);
+  if (!customer) throw bad('The customer name is required');
+  const machine = String(input.machine ?? '').replace(/[^0-9A-Za-z]/g, '').toUpperCase();
+  if (!/^[0-9A-F]{20}$/.test(machine)) throw bad('The computer code should be 20 letters/digits, like ABCD-EF01-2345-6789-ABCD');
+  const employees = Number(input.employees);
+  if (!Number.isInteger(employees) || employees < 1 || employees > 1e6) throw bad('Employees must be a whole number of 1 or more');
+  const ctext = String(input.companies ?? '').trim().toLowerCase();
+  if (!ctext) throw bad('Companies is required: a number (1 or more), or "unlimited"');
+  const companies = ctext === 'unlimited' ? null : Number(ctext);
+  if (companies !== null && (!Number.isInteger(companies) || companies < 1)) throw bad('Companies must be a whole number of 1 or more, or "unlimited"');
+  const days = Number(input.days === undefined || input.days === '' ? 365 : input.days);
+  if (!Number.isFinite(days) || days < 1 || days > 3650) throw bad('Days must be a number from 1 to 3650');
+  const id = String(input.id ?? '').trim();
+  if (id && !ID.test(id)) throw bad('The license ID can only use letters, digits, dots, dashes and underscores (up to 64 characters)');
+  const features = (Array.isArray(input.features) ? input.features : String(input.features ?? '').split(',')).map(x => String(x).trim()).filter(Boolean).slice(0, 12);
+  return { customer, machine: machine.match(/.{4}/g).join('-'), employees, companies, days, id, features };
+}
+
+async function register(env, payload, key) {
+  const now = Date.now();
+  await env.DB.prepare(`INSERT INTO licenses (id, customer, machine, max_employees, max_companies, issued, expires, features, key, status, created_at, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', ?, ?)
+      ON CONFLICT(id) DO UPDATE SET customer = excluded.customer, machine = excluded.machine, max_employees = excluded.max_employees, max_companies = excluded.max_companies,
+        issued = excluded.issued, expires = excluded.expires, features = excluded.features, key = excluded.key, updated_at = excluded.updated_at`)
+    .bind(payload.id, payload.customer || '', payload.machine || '', payload.max_employees ?? null, payload.max_companies ?? null, payload.issued || null, payload.expires || null, JSON.stringify(payload.features || []), key, now, now).run();
 }
 
 const sameString = (a, b) => {
@@ -102,9 +140,25 @@ const summary = r => ({
 async function admin(request, env, url) {
   if (!isAdmin(request, env)) return fail(401, 'Unauthorized');
   const parts = url.pathname.split('/').filter(Boolean); // ['admin', 'licenses', id?, 'status'?]
+  const method = request.method;
+  if (parts[1] === 'config' && method === 'GET' && parts.length === 2) return json({ can_issue: Boolean(env.LICENSE_PRIVATE_KEY) });
+  if (parts[1] === 'issue' && method === 'POST' && parts.length === 2) {
+    if (!env.LICENSE_PRIVATE_KEY) return fail(503, 'Issuing here is switched off: the LICENSE_PRIVATE_KEY secret is not set');
+    let b; try { b = await request.json(); } catch { return fail(400, 'Invalid request'); }
+    let v; try { v = validateIssue(b); } catch (e) { return fail(e.status || 400, e.message); }
+    const now = new Date();
+    const issued = now.toISOString().slice(0, 10);
+    const rand = [...crypto.getRandomValues(new Uint8Array(2))].map(x => x.toString(16).padStart(2, '0')).join('').toUpperCase();
+    const payload = {
+      t: 'license', id: v.id || `LIC-${issued.replace(/-/g, '')}-${rand}`, customer: v.customer, machine: v.machine, max_employees: v.employees, max_companies: v.companies,
+      issued, expires: new Date(now.getTime() + v.days * 86400000).toISOString().slice(0, 10), features: v.features,
+    };
+    let key; try { key = await signToken(payload, env.LICENSE_PRIVATE_KEY); } catch { return fail(500, 'LICENSE_PRIVATE_KEY is not a valid signing key'); }
+    await register(env, payload, key);
+    return json({ key, license: summary(await env.DB.prepare('SELECT * FROM licenses WHERE id = ?').bind(payload.id).first()) });
+  }
   if (parts[1] !== 'licenses') return fail(404, 'Not found');
   const id = parts[2];
-  const method = request.method;
 
   if (!id && method === 'GET') {
     // other_machines: computers other than the licensed one that have checked in (a key shared or copied).
@@ -117,12 +171,7 @@ async function admin(request, env, url) {
     const p = await openLicenseKey(b?.key, env.LICENSE_PUBLIC_KEY);
     if (!p) return fail(400, 'That is not a license key made with your signing key');
     const key = String(b.key).replace(/\s+/g, '');
-    const now = Date.now();
-    await env.DB.prepare(`INSERT INTO licenses (id, customer, machine, max_employees, max_companies, issued, expires, features, key, status, created_at, updated_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', ?, ?)
-        ON CONFLICT(id) DO UPDATE SET customer = excluded.customer, machine = excluded.machine, max_employees = excluded.max_employees, max_companies = excluded.max_companies,
-          issued = excluded.issued, expires = excluded.expires, features = excluded.features, key = excluded.key, updated_at = excluded.updated_at`)
-      .bind(p.id, p.customer || '', p.machine || '', p.max_employees ?? null, p.max_companies ?? null, p.issued || null, p.expires || null, JSON.stringify(p.features || []), key, now, now).run();
+    await register(env, p, key);
     return json({ license: summary(await env.DB.prepare('SELECT * FROM licenses WHERE id = ?').bind(p.id).first()) });
   }
   if (!ID.test(String(id || ''))) return fail(400, 'Invalid license id');
@@ -133,7 +182,7 @@ async function admin(request, env, url) {
     const machines = await env.DB.prepare('SELECT machine, COUNT(*) AS checkins, MAX(at) AS last_at FROM checkins WHERE license_id = ? GROUP BY machine ORDER BY last_at DESC').bind(id).all();
     const recent = await env.DB.prepare('SELECT at, machine, version, employees, companies, ip, result FROM checkins WHERE license_id = ? ORDER BY id DESC LIMIT 20').bind(id).all();
     return json({
-      license: summary(row),
+      license: summary(row), key: row.key,
       machines: machines.results.map(m => ({ ...m, last_at: new Date(m.last_at).toISOString(), is_licensed_machine: m.machine === row.machine })),
       recent: recent.results.map(r => ({ ...r, at: new Date(r.at).toISOString() })),
     });
@@ -160,6 +209,10 @@ export default {
       // Before the secrets are uploaded the service can't sign anything: say so plainly instead of failing.
       if (!env.CLOUD_PRIVATE_KEY) return fail(503, 'The license service is not configured yet (CLOUD_PRIVATE_KEY is missing)');
       return check(request, env);
+    }
+    if ((url.pathname === '/admin' || url.pathname === '/admin/') && request.method === 'GET') {
+      return new Response(ADMIN_PAGE, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer',
+        'Content-Security-Policy': "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" } });
     }
     if (url.pathname.startsWith('/admin/')) return admin(request, env, url);
     return fail(404, 'Not found');

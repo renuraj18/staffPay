@@ -238,3 +238,30 @@ test('before its secrets are uploaded the Worker says so plainly instead of fail
   assert.strictEqual((await worker.fetch(new Request('https://x/'), noSecret)).status, 200);
   assert.strictEqual((await worker.fetch(new Request('https://x/admin/licenses'), { ...noSecret, ADMIN_TOKEN: undefined })).status, 401);
 });
+
+test('the hosted console: page is served, issuing needs the signing secret, a renewal keeps the license id', async () => {
+  const { worker, env, call, admin } = await setup();
+  const page = await worker.fetch(new Request('https://x/admin'), env);
+  assert.strictEqual(page.status, 200);
+  assert.match(page.headers.get('content-type'), /text\/html/);
+  assert.match(await page.text(), /StaffPay Licenses/);
+  assert.strictEqual((await call('POST', '/admin/issue', {}, null)).status, 401);
+  assert.strictEqual((await admin('GET', '/admin/config')).body.can_issue, false);
+  assert.strictEqual((await admin('POST', '/admin/issue', { customer: 'A', machine: PC, employees: 5, companies: 1 })).status, 503);
+
+  env.LICENSE_PRIVATE_KEY = der(licPair.privateKey, 'pkcs8');
+  assert.strictEqual((await admin('GET', '/admin/config')).body.can_issue, true);
+  assert.strictEqual((await admin('POST', '/admin/issue', { customer: 'A', machine: PC, employees: 5 })).status, 400, 'companies is required');
+  const made = await admin('POST', '/admin/issue', { customer: 'Sri Textiles', machine: PC, employees: 5, companies: 'unlimited', days: 30 });
+  assert.strictEqual(made.status, 200);
+  const checked = L.openToken(made.body.key, licPair.publicKey).payload;
+  assert.strictEqual(checked.customer, 'Sri Textiles');
+  assert.strictEqual(checked.max_companies, null);
+  const id = made.body.license.id;
+  const detail = await admin('GET', `/admin/licenses/${id}`);
+  assert.strictEqual(detail.body.key, made.body.key);
+  const renewed = await admin('POST', '/admin/issue', { id, customer: 'Sri Textiles', machine: PC, employees: 9, companies: 2, days: 365 });
+  assert.strictEqual(renewed.body.license.id, id);
+  assert.strictEqual((await admin('GET', '/admin/licenses')).body.licenses.length, 1);
+  assert.strictEqual((await admin('GET', `/admin/licenses/${id}`)).body.license.max_employees, 9);
+});
