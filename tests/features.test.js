@@ -22,15 +22,15 @@ const settings = () => normalizeSettings({ version: 5, staff: { 1: { name: 'ASHA
 
 test('day corrections: paid leave removes the absence, present removes the late fine', () => {
   const plain = calculatePayroll(parsed(), settings()).employees[0];
-  assert.equal(plain.absences, 1);
+  assert.equal(plain.absences, 28); // the sheet's own absence + 27 days of the month it does not list
   assert.equal(plain.late_arrivals, 1);
   const edits = { days: { 1: { '2026-09-02': { status: 'leave', note: 'approved' }, '2026-09-03': { status: 'present' } } } };
   const e = calculatePayroll(parsed(), settings(), edits).employees[0];
-  assert.equal(e.absences, 0);
+  assert.equal(e.absences, 27);
   assert.equal(e.leave_days, 1);
   assert.equal(e.late_arrivals, 0);
   assert.equal(e.corrections, 2);
-  assert.equal(e.net_salary, 30500);
+  assert.equal(e.net_salary, 3500); // 30500 less the 27 unlisted days at the 1000 daily rate
   assert.deepEqual(e.days[1].corrected, { status: 'leave', note: 'approved', was: 'Absent' });
 });
 
@@ -79,7 +79,7 @@ test('reports: cost per month and company, people totals', () => {
   assert.equal(out.months[0].locked, true);
   assert.deepEqual(out.months[0].by_company, { 'No company': r1.totals.net_salary });
   assert.equal(out.people_all[0].months, 2);
-  assert.equal(out.people_all[0].absences, 2);
+  assert.equal(out.people_all[0].absences, r1.employees[0].absences + r2.employees[0].absences);
   assert.equal(out.people_month[0].months, 1);
 });
 
@@ -99,4 +99,15 @@ test('PIN: hashed, verified, sessions expire when idle, five wrong PINs block fo
   assert.equal(s.waitSeconds(), 30);
   now += 30 * 1000;
   assert.equal(s.waitSeconds(), 0);
+});
+
+test('days of the period missing from the sheet are absent; the salary stays the full month', () => {
+  const rows = Array.from({ length: 15 }, (_, i) => day(`2026-09-${String(i + 1).padStart(2, '0')}`, '09:30', '19:30', 'Present(P)'));
+  const p = { company: 'TEST', period: { from: '2026-09-01', to: '2026-09-30' }, warnings: [], employees: [{ id: '1', name: 'ASHA', sheet: '1', days: rows }] };
+  const e = calculatePayroll(p, settings()).employees[0];
+  assert.equal(e.base_salary, 30500);
+  assert.equal(e.absences, 15);
+  assert.equal(e.attendance_deduction, 15000);
+  assert.equal(e.days.length, 30);
+  assert.equal(e.days[15].not_in_sheet, true);
 });

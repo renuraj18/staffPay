@@ -7,9 +7,30 @@ const { buildSlipPdf, buildSlipsZip } = require('../lib/slip');
 const { buildBankTransfer } = require('../lib/export');
 
 // Builds a workbook shaped like the biometric "Daily Details Report": one sheet per employee.
-function reportWorkbook(employees, { from = 'September 01 2026', to = 'September 30 2026' } = {}) {
+// Without from/to the report covers the whole calendar month of the listed days. Days of that period that a test does
+// not list would be missing from the sheet (counted as absent), so by default they are filled with a normal day:
+// padIn/padOut (default 09:30 / 19:30; Sunday out 15:00) — no fines, no overtime on the default shift.
+// pad: false keeps the sheet as listed.
+function reportWorkbook(employees, { from, to, pad = true, padIn = '09:30', padOut = '19:30' } = {}) {
+  const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const fmt = d => d.toLocaleString('en-US', { month: 'long' }) + ' ' + String(d.getDate()).padStart(2, '0') + ' ' + d.getFullYear();
+  const keyOf = s => { const [dd, mm, yy] = s.split('-'); return `${yy}-${mm}-${dd}`; };
+  if (!from || !to) {
+    const first = keyOf(employees.flatMap(e => e.days)[0][0]).split('-').map(Number);
+    from = fmt(new Date(first[0], first[1] - 1, 1));
+    to = fmt(new Date(first[0], first[1], 0));
+  }
+  const periodDays = [];
+  for (const d = new Date(from), end = new Date(to); d <= end; d.setDate(d.getDate() + 1)) periodDays.push(iso(d));
   const wb = XLSX.utils.book_new();
   for (const emp of employees) {
+    const listed = new Set(emp.days.map(d => keyOf(d[0])));
+    const padding = !pad ? [] : periodDays.filter(k => !listed.has(k)).map(k => {
+      const [y, m, d] = k.split('-');
+      const sunday = new Date(Number(y), Number(m) - 1, Number(d)).getDay() === 0;
+      return [`${d}-${m}-${y}`, padIn, sunday ? '15:00' : padOut, 'Present(P)'];
+    });
+    const all = [...emp.days, ...padding].sort((a, b) => keyOf(a[0]).localeCompare(keyOf(b[0])));
     const rows = [
       ['Daily Details Report'],
       [`From  ${from}  To  ${to}`],
@@ -18,7 +39,7 @@ function reportWorkbook(employees, { from = 'September 01 2026', to = 'September
       [],
       [`Employee Name : ${emp.name} , Employee ID : ${emp.id}, Gender : , Department : Department`],
       ['No.', 'Date', 'Check In', 'Check Out', 'Clock In', 'Clock Out', 'Total WT', 'Status'],
-      ...emp.days.map((d, i) => [String(i + 1), d[0], '09:30', '19:55', d[1], d[2], '', d[3]]),
+      ...all.map((d, i) => [String(i + 1), d[0], '09:30', '19:55', d[1], d[2], '', d[3]]),
       ['Total', '', '', '', '', '', '10:00', ''],
     ];
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), emp.id);
@@ -29,7 +50,7 @@ function reportWorkbook(employees, { from = 'September 01 2026', to = 'September
 const day = (clock_in, clock_out, status) => ({ date: '2026-09-01', clock_in, clock_out, total_wt: '', status });
 
 test('parses company, period, employee header and day rows', () => {
-  const buf = reportWorkbook([{ id: '7', name: 'ASHA', days: [['01-09-2026', '09:20', '19:40', 'Present(P)'], ['02-09-2026', '', '', 'Absent(A)']] }]);
+  const buf = reportWorkbook([{ id: '7', name: 'ASHA', days: [['01-09-2026', '09:20', '19:40', 'Present(P)'], ['02-09-2026', '', '', 'Absent(A)']] }], { pad: false });
   const p = parseWorkbook(buf);
   assert.equal(p.company, 'TEST CO');
   assert.deepEqual(p.period, { from: '2026-09-01', to: '2026-09-30' });
@@ -233,11 +254,11 @@ test('old rules: salary: base is the default monthly; excess absences and half d
 
 test('mapped monthly salary: base is the same whatever the month length', () => {
   const absent = d => [d, '', '', 'Absent(A)'];
-  const run = (from, to, date) => calculatePayroll(
-    parseWorkbook(reportWorkbook([{ id: '1', name: 'A', days: [absent(date), absent(date), absent(date)] }], { from, to })),
+  const run = (from, to, dates) => calculatePayroll(
+    parseWorkbook(reportWorkbook([{ id: '1', name: 'A', days: dates.map(absent) }], { from, to })),
     { ...V2, rules: OLD, staff: { 1: { salary: 18300 } } }).employees[0];
-  const feb = run('February 01 2026', 'February 28 2026', '01-02-2026');
-  const oct = run('October 01 2026', 'October 31 2026', '01-10-2026');
+  const feb = run('February 01 2026', 'February 28 2026', ['01-02-2026', '02-02-2026', '03-02-2026']);
+  const oct = run('October 01 2026', 'October 31 2026', ['01-10-2026', '02-10-2026', '03-10-2026']);
   for (const e of [feb, oct]) {
     assert.equal(e.base_salary, 18300);
     assert.equal(e.daily_salary, 600);         // 18300 / 30.5
@@ -468,7 +489,7 @@ test('salary: every absence deducted; overtime paid at daily rate ÷ shift hours
     ['02-09-2026', '', '', 'Absent(A)'],              // deducted
     ['03-09-2026', '09:20', '', 'Present(P)'],       // leave: deducted
   ];
-  const r = calculatePayroll(parseWorkbook(reportWorkbook([{ id: '1', name: 'A', days }])), {
+  const r = calculatePayroll(parseWorkbook(reportWorkbook([{ id: '1', name: 'A', days }], { padOut: '20:00' })), {
     version: SETTINGS_VERSION, shifts: [SHIFT], staff: { 1: { salary: 21000 } },
   });
   const e = r.employees[0];
@@ -518,7 +539,7 @@ test('each company can have its own salary rules; others use the defaults', () =
     staff: { 1: { company_id: 'a', salary: 30500 }, 2: { company_id: 'b', salary: 30500 } },
   });
   assert.equal(settings.companies.a.rules.salary_divisor, 30.5, 'own rules are filled from the defaults');
-  const r = calculatePayroll(parseWorkbook(reportWorkbook([{ id: '1', name: 'A1', days }, { id: '2', name: 'B1', days }])), settings);
+  const r = calculatePayroll(parseWorkbook(reportWorkbook([{ id: '1', name: 'A1', days }, { id: '2', name: 'B1', days }], { padIn: '09:00', padOut: '19:00' })), settings);
   const [a, b] = r.employees;
   // daily 1000, hourly 100: 1 h late cut; missing punch is a ₹100 fine, not leave
   assert.equal(a.rules_name, 'A');
