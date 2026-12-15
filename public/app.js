@@ -2332,7 +2332,7 @@ function renderUpdate(u) {
   $('update-overlay').classList.toggle('hidden', !overlay);
   if (overlay) {
     $('overlay-title').textContent = `Updating StaffPay to v${u.version}…`;
-    $('overlay-text').textContent = u.status === 'installing' ? 'Installing — StaffPay restarts and this page reloads by itself.'
+    $('overlay-text').textContent = u.status === 'installing' ? 'Updating — StaffPay restarts and this page reloads by itself.'
       : `Downloading the new version… ${Math.round((u.progress || 0) * 100)}%`;
   }
   if (u.status === 'error' && updateRequested) { updateRequested = false; toast(`Update failed: ${u.error}`, true); }

@@ -11,7 +11,7 @@ const { pdfToSheets } = require('./lib/pdf');
 const { buildWorkbook, buildBankTransfer, monthLabel } = require('./lib/export');
 const { buildSlipPdf, buildSlips, buildSlipsPdf, buildSlipsZip, slipName } = require('./lib/slip');
 const { monthDir, defaultOutputDir, cleanDir, pickFolder, openFolder } = require('./lib/folders');
-const { versionInfo, canSelfUpdate, downloadSetup, runInstaller } = require('./lib/update');
+const { versionInfo, canSelfUpdate, downloadUpdate, runUpdater } = require('./lib/update');
 const { createBackup, runDailyBackup, pruneDailyBackups, listBackups, restoreBackup, dataFiles } = require('./lib/backup');
 const { checkHealth } = require('./lib/health');
 const { createStore, readJson, writeJson, MONTH: MONTH_RE } = require('./lib/store');
@@ -1003,23 +1003,23 @@ function installUpdate() {
   update.status = 'installing';
   backupQuietly(`before v${update.version}`);
   try {
-    runInstaller(update.file);
+    runUpdater(update.file);
   } catch (e) {
-    update = { ...update, status: 'error', error: `Could not start the installer: ${e.message}` };
+    update = { ...update, status: 'error', error: `Could not start the update: ${e.message}` };
     return;
   }
-  console.log(`Installing StaffPay ${update.version} — StaffPay will restart.`);
+  console.log(`Updating StaffPay to ${update.version} — StaffPay will restart.`);
   setTimeout(() => process.exit(0), 1500); // let the status response reach the page first
 }
 
 async function updateTick({ force = false, installNow = false } = {}) {
   if (!canSelfUpdate() || ['downloading', 'installing'].includes(update.status)) return;
   const info = await versionInfo(pkg, { force });
-  if (!info.update_available || !info.setup || (!installNow && !autoUpdate())) return;
+  if (!info.update_available || !info.portable || (!installNow && !autoUpdate())) return;
   if (update.status !== 'ready' || update.version !== info.latest) {
     update = { status: 'downloading', progress: 0, version: info.latest, error: null, file: null };
     try {
-      update.file = await downloadSetup(info.setup, info.latest, p => (update.progress = p));
+      update.file = await downloadUpdate(info.portable, info.latest, p => (update.progress = p));
       update.status = 'ready';
       update.progress = 1;
     } catch (e) {
@@ -1053,7 +1053,7 @@ app.put('/api/app', handle(async (req, res) => {
 
 // "Update now": download (if needed) and install the latest release.
 app.post('/api/update', handle(async (req, res) => {
-  if (!canSelfUpdate()) throw new BadRequest('This copy of StaffPay can\'t update itself — download the installer instead');
+  if (!canSelfUpdate()) throw new BadRequest('This copy of StaffPay can\'t update itself — download the new version instead');
   const info = await versionInfo(pkg, { force: true });
   if (!info.latest) throw new BadRequest('Could not reach GitHub — check the internet connection');
   if (!info.update_available) throw new BadRequest(`StaffPay ${pkg.version} is the latest version`);
